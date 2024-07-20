@@ -24,6 +24,12 @@ public class Point3D implements Serializable {
         this.z = point.getZ();
     }
 
+    public void transform(Point3D srcOrigin, Point3D destOrigin) {
+            this.x = this.x - srcOrigin.x + destOrigin.x;
+            this.y = this.y - srcOrigin.y + destOrigin.y;
+            this.z = this.z - srcOrigin.z + destOrigin.z;
+    }
+
     public int getX() {
         return x;
     }

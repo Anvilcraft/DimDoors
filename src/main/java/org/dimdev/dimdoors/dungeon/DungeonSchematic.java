@@ -99,28 +99,25 @@ public class DungeonSchematic extends Schematic {
         return new DungeonSchematic(Schematic.copyFromWorld(world, x, y, z, width, height, length, doCompactBounds));
     }
 
-    public void copyToWorld(World world, Point3D pocketCenter, int targetOrientation, DimLink entryLink,
+    public void copyToWorld(World world, Point3D pocketCenter, DimLink entryLink,
                             Random random, DDProperties properties, boolean notifyClients) {
         if (notifyClients) {
-            copyToWorld(world, pocketCenter, targetOrientation, entryLink, random, properties, new WorldBlockSetter(false, true, false));
+            copyToWorld(world, pocketCenter, entryLink, random, properties, new WorldBlockSetter(false, true, false));
         } else {
-            copyToWorld(world, pocketCenter, targetOrientation, entryLink, random, properties, new ChunkBlockSetter(false));
+            copyToWorld(world, pocketCenter, entryLink, random, properties, new ChunkBlockSetter(false));
         }
     }
 
-    public void copyToWorld(World world, Point3D pocketCenter, int targetOrientation, DimLink entryLink,
+    public void copyToWorld(World world, Point3D pocketCenter, DimLink entryLink,
                             Random random, DDProperties properties, IBlockSetter blockSetter) {
         //TODO: This function is an improvised solution so we can get the release moving. In the future,
         //we should generalize block transformations and implement support for them at the level of Schematic,
         //then just use that support from DungeonSchematic instead of making this local fix.
         //It might be easiest to support transformations using a WorldOperation
 
-        final int turnAngle = targetOrientation - this.orientation;
-
         int index;
         int count;
         Block block;
-        int blockMeta;
         int dx, dy, dz;
         Point3D pocketPoint = new Point3D(0, 0, 0);
 
@@ -133,11 +130,10 @@ public class DungeonSchematic extends Schematic {
                     pocketPoint.setY(dy);
                     pocketPoint.setZ(dz);
                     block = blocks[index];
-                    BlockRotator.transformPoint(pocketPoint, entranceDoorLocation, turnAngle, pocketCenter);
-                    blockMeta = BlockRotator.transformMetadata(metadata[index], turnAngle, block);
+                    pocketPoint.transform(entranceDoorLocation, pocketCenter);
 
                     //In the future, we might want to make this more efficient by building whole chunks at a time
-                    blockSetter.setBlock(world, pocketPoint.getX(), pocketPoint.getY(), pocketPoint.getZ(), block, blockMeta);
+                    blockSetter.setBlock(world, pocketPoint.getX(), pocketPoint.getY(), pocketPoint.getZ(), block, metadata[index]);
                     index++;
                 }
             }
@@ -150,7 +146,7 @@ public class DungeonSchematic extends Schematic {
             pocketPoint.setX(tileTag.getInteger("x"));
             pocketPoint.setY(tileTag.getInteger("y"));
             pocketPoint.setZ(tileTag.getInteger("z"));
-            BlockRotator.transformPoint(pocketPoint, entranceDoorLocation, turnAngle, pocketCenter);
+            pocketPoint.transform(entranceDoorLocation, pocketCenter);
             tileTag.setInteger("x", pocketPoint.getX());
             tileTag.setInteger("y", pocketPoint.getY());
             tileTag.setInteger("z", pocketPoint.getZ());
@@ -158,14 +154,13 @@ public class DungeonSchematic extends Schematic {
             world.setTileEntity(pocketPoint.getX(), pocketPoint.getY(), pocketPoint.getZ(), TileEntity.createAndLoadEntity(tileTag));
         }
 
-        setUpDungeon(PocketManager.createDimensionData(world), world, pocketCenter, turnAngle, entryLink, random, properties, blockSetter);
+        setUpDungeon(PocketManager.createDimensionData(world), world, pocketCenter, entryLink, random, properties, blockSetter);
     }
 
-    private void setUpDungeon(NewDimData dimension, World world, Point3D pocketCenter, int turnAngle, DimLink entryLink, Random random, DDProperties properties, IBlockSetter blockSetter) {
-        //Transform dungeon corners
+    private void setUpDungeon(NewDimData dimension, World world, Point3D pocketCenter, DimLink entryLink, Random random, DDProperties properties, IBlockSetter blockSetter) {
         Point3D minCorner = new Point3D(0, 0, 0);
         Point3D maxCorner = new Point3D(width - 1, height - 1, length - 1);
-        transformCorners(entranceDoorLocation, pocketCenter, turnAngle, minCorner, maxCorner);
+        transformCorners(entranceDoorLocation, pocketCenter, minCorner, maxCorner);
 
         //Fill empty chests and dispensers
         FillContainersOperation filler = new FillContainersOperation(random, properties);
@@ -176,18 +171,18 @@ public class DungeonSchematic extends Schematic {
 
         //Set up link data for dimensional doors
         for (Point3D location : dimensionalDoorLocations) {
-            createDimensionalDoorLink(world, dimension, location, entranceDoorLocation, turnAngle, pocketCenter);
+            createDimensionalDoorLink(world, dimension, location, entranceDoorLocation, pocketCenter);
         }
 
         //Set up link data for exit door
         for (Point3D location : exitDoorLocations) {
-            createExitDoorLink(world, dimension, location, entranceDoorLocation, turnAngle, pocketCenter, blockSetter);
+            createExitDoorLink(world, dimension, location, entranceDoorLocation, pocketCenter, blockSetter);
         }
 
         //Remove end portal frames and spawn Monoliths, if allowed
         boolean canSpawn = CustomLimboPopulator.isMobSpawningAllowed();
         for (Point3D location : monolithSpawnLocations) {
-            spawnMonolith(world, location, entranceDoorLocation, turnAngle, pocketCenter, canSpawn, blockSetter);
+            spawnMonolith(world, location, entranceDoorLocation, pocketCenter, canSpawn, blockSetter);
         }
 
         // If this is a Nether dungeon, search for a sign near the entry door and write the dimension's depth.
@@ -200,10 +195,10 @@ public class DungeonSchematic extends Schematic {
         }
     }
 
-    private static void transformCorners(Point3D schematicEntrance, Point3D pocketCenter, int turnAngle, Point3D minCorner, Point3D maxCorner) {
+    private static void transformCorners(Point3D schematicEntrance, Point3D pocketCenter, Point3D minCorner, Point3D maxCorner) {
         int temp;
-        BlockRotator.transformPoint(minCorner, schematicEntrance, turnAngle, pocketCenter);
-        BlockRotator.transformPoint(maxCorner, schematicEntrance, turnAngle, pocketCenter);
+        minCorner.transform(schematicEntrance, pocketCenter);
+        maxCorner.transform(schematicEntrance, pocketCenter);
         if (minCorner.getX() > maxCorner.getX()) {
             temp = minCorner.getX();
             minCorner.setX(maxCorner.getX());
@@ -230,10 +225,10 @@ public class DungeonSchematic extends Schematic {
         initDoorTileEntity(world, pocketCenter);
     }
 
-    private static void createExitDoorLink(World world, NewDimData dimension, Point3D point, Point3D entrance, int rotation, Point3D pocketCenter, IBlockSetter blockSetter) {
+    private static void createExitDoorLink(World world, NewDimData dimension, Point3D point, Point3D entrance, Point3D pocketCenter, IBlockSetter blockSetter) {
         //Transform the door's location to the pocket coordinate system
         Point3D location = point.clone();
-        BlockRotator.transformPoint(location, entrance, rotation, pocketCenter);
+        location.transform(entrance, pocketCenter);
         int orientation = world.getBlockMetadata(location.getX(), location.getY() - 1, location.getZ());
         dimension.createLink(location.getX(), location.getY(), location.getZ(), LinkType.DUNGEON_EXIT, orientation);
         //Replace the sandstone block under the exit door with the same block as the one underneath it
@@ -248,20 +243,17 @@ public class DungeonSchematic extends Schematic {
         initDoorTileEntity(world, location);
     }
 
-    private static void createDimensionalDoorLink(World world, NewDimData dimension, Point3D point, Point3D entrance, int rotation, Point3D pocketCenter) {
+    private static void createDimensionalDoorLink(World world, NewDimData dimension, Point3D point, Point3D entrance, Point3D pocketCenter) {
         //Transform the door's location to the pocket coordinate system
         Point3D location = point.clone();
-        BlockRotator.transformPoint(location, entrance, rotation, pocketCenter);
+        location.transform(entrance, pocketCenter);
         int orientation = world.getBlockMetadata(location.getX(), location.getY() - 1, location.getZ());
 
         dimension.createLink(location.getX(), location.getY(), location.getZ(), LinkType.DUNGEON, orientation);
         initDoorTileEntity(world, location);
     }
 
-    private static void spawnMonolith(World world, Point3D point, Point3D entrance, int rotation, Point3D pocketCenter, boolean canSpawn, IBlockSetter blockSetter) {
-        //Transform the frame block's location to the pocket coordinate system
-        Point3D location = point.clone();
-        BlockRotator.transformPoint(location, entrance, rotation, pocketCenter);
+    private static void spawnMonolith(World world, Point3D location, Point3D entrance, Point3D pocketCenter, boolean canSpawn, IBlockSetter blockSetter) {
         //Remove frame block
         blockSetter.setBlock(world, location.getX(), location.getY(), location.getZ(), Blocks.air, 0);
         //Spawn Monolith
@@ -280,6 +272,7 @@ public class DungeonSchematic extends Schematic {
             ((IDimDoor) door).initDoorTE(world, point.getX(), point.getY(), point.getZ());
             ((IDimDoor) door).initDoorTE(world, point.getX(), point.getY() - 1, point.getZ());
         } else {
+            System.out.println("ALEC: " + point.getX() + " " + point.getY() + " " + point.getZ());
             throw new IllegalArgumentException("Tried to init a dim door TE on a block that isnt a Dim Door!!");
         }
     }

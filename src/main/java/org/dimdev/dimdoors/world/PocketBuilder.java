@@ -44,11 +44,10 @@ public class PocketBuilder {
         //Calculate the destination point
         DungeonPackConfig packConfig = dungeon.dungeonType().Owner != null ? dungeon.dungeonType().Owner.getConfig() : null;
         Point4D source = link.source();
-        int orientation = link.orientation();
         Point3D destination;
 
         if (packConfig != null && packConfig.doDistortDoorCoordinates()) {
-            destination = calculateNoisyDestination(source, dimension, dungeon, orientation);
+            destination = calculateNoisyDestination(source, dimension, dungeon);
         } else {
             destination = new Point3D(source.getX(), source.getY(), source.getZ());
         }
@@ -56,10 +55,10 @@ public class PocketBuilder {
         destination.setY(yCoordHelper.adjustDestinationY(destination.getY(), world.getHeight(), schematic.getEntranceDoorLocation().getY(), schematic.getHeight()));
 
         //Generate the dungeon
-        schematic.copyToWorld(world, destination, orientation, link, random, properties, false);
+        schematic.copyToWorld(world, destination, link, random, properties, false);
 
         //Finish up destination initialization
-        dimension.initializeDungeon(destination.getX(), destination.getY(), destination.getZ(), orientation, link, dungeon);
+        dimension.initializeDungeon(destination.getX(), destination.getY(), destination.getZ(), schematic.getOrientation(), link, dungeon);
         dimension.setFilled(true);
 
         return true;
@@ -139,7 +138,7 @@ public class PocketBuilder {
     }
 
 
-    private static Point3D calculateNoisyDestination(Point4D source, NewDimData dimension, DungeonData dungeon, int orientation) {
+    private static Point3D calculateNoisyDestination(Point4D source, NewDimData dimension, DungeonData dungeon) {
         int depth = NewDimData.calculatePackDepth(dimension.parent(), dungeon);
         int forwardNoise = MathHelper.getRandomIntegerInRange(random, 10 * depth, 130 * depth);
         int sidewaysNoise = MathHelper.getRandomIntegerInRange(random, -10 * depth, 10 * depth);
@@ -150,7 +149,7 @@ public class PocketBuilder {
         Point3D linkDestination = new Point3D(forwardNoise, 0, sidewaysNoise);
         Point3D sourcePoint = new Point3D(source.getX(), source.getY(), source.getZ());
         Point3D zeroPoint = new Point3D(0, 0, 0);
-        BlockRotator.transformPoint(linkDestination, zeroPoint, orientation - BlockRotator.EAST_DOOR_METADATA, sourcePoint);
+        linkDestination.transform(zeroPoint, sourcePoint);
         return linkDestination;
     }
 
@@ -306,7 +305,7 @@ public class PocketBuilder {
             parent.setLinkDestination(reverseLink, source.getX(), source.getY(), source.getZ());
 
             //Build the actual pocket area
-            buildPocket(world, source.getX(), destinationY, source.getZ(), orientation, size, wallThickness, properties, door);
+            buildPocket(world, source.getX(), destinationY, source.getZ(), size, wallThickness, properties, door);
 
             //Finish up destination initialization
             dimension.initializePocket(source.getX(), destinationY, source.getZ(), orientation, link);
@@ -347,7 +346,7 @@ public class PocketBuilder {
             parent.setLinkDestination(reverseLink, source.getX(), source.getY(), source.getZ());
 
             //Build the actual pocket area
-            buildPocket(world, source.getX(), destinationY, source.getZ(), orientation, size, wallThickness, properties, door);
+            buildPocket(world, source.getX(), destinationY, source.getZ(), size, wallThickness, properties, door);
 
             //Finish up destination initialization
             dimension.initializePocket(source.getX(), destinationY, source.getZ(), orientation, link);
@@ -360,7 +359,7 @@ public class PocketBuilder {
         }
     }
 
-    private static void buildPocket(World world, int x, int y, int z, int orientation, int size, int wallThickness, DDProperties properties, Block doorBlock) {
+    private static void buildPocket(World world, int x, int y, int z, int size, int wallThickness, DDProperties properties, Block doorBlock) {
         if (properties == null) {
             throw new IllegalArgumentException("properties cannot be null.");
         }
@@ -382,8 +381,6 @@ public class PocketBuilder {
 
 
         Point3D center = new Point3D(x - wallThickness + 1 + (size / 2), y - wallThickness - 1 + (size / 2), z);
-        Point3D door = new Point3D(x, y, z);
-        BlockRotator.transformPoint(center, door, orientation - BlockRotator.EAST_DOOR_METADATA, door);
 
         //Build the outer layer of Eternal Fabric
         buildBox(world, center.getX(), center.getY(), center.getZ(), (size / 2), DimDoors.blockDimWallPerm, 0, false, 0);
@@ -403,9 +400,7 @@ public class PocketBuilder {
         //MazeBuilder.generate(world, x, y, z, random);
 
         //Build the door
-        int doorOrientation = BlockRotator.transformMetadata(BlockRotator.EAST_DOOR_METADATA, orientation - BlockRotator.EAST_DOOR_METADATA + 2, doorBlock);
-        ItemDimensionalDoor.placeDoorBlock(world, x, y - 1, z, doorOrientation, doorBlock);
-
+        ItemDimensionalDoor.placeDoorBlock(world, x, y - 1, z, BlockRotator.EAST_DOOR_METADATA + 2, doorBlock);
     }
 
     private static void buildBox(World world, int centerX, int centerY, int centerZ, int radius, Block block, int metadata, boolean placeTnt, int nonTntWeight) {
