@@ -6,3 +6,7 @@ build/
 *.iws
 forge-*-changelog.txt
 out/
+bin/
+.classpath
+.project
+.settings

@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.NBTTagString;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
@@ -330,6 +331,11 @@ public class Schematic {
         List<String> blockPalette = new LinkedList<String>();
         short[] blockIds = new short[blocks.length];
         reduceToPalette(blocks, blockPalette, blockIds);
+
+        NBTTagList paletteNBT = new NBTTagList();
+        blockPalette.stream().map(NBTTagString::new).forEach(paletteNBT::appendTag);
+
+        schematicTag.setTag("Palette", paletteNBT);
 
         byte[] lowBits = new byte[blocks.length];
         byte[] highBits = new byte[(blocks.length >> 1) + (blocks.length & 1)];
