@@ -93,27 +93,6 @@ public class DungeonSchematic extends Schematic {
         exitDoorLocations = finder.getExitDoorLocations();
         dimensionalDoorLocations = finder.getDimensionalDoorLocations();
         monolithSpawnLocations = finder.getMonolithSpawnLocations();
-
-        //Filter out mod blocks except some of our own
-        CompoundFilter standardizer = new CompoundFilter();
-        standardizer.addFilter(new ModBlockFilter(modBlockFilterExceptions,
-                DimDoors.blockDimWall, (byte) 0));
-
-        //Also convert standard DD block IDs to local versions
-        applyFilter(standardizer);
-    }
-
-    public void applyExportFilters(DDProperties properties) {
-        //Check if some block IDs assigned by Forge differ from our standard IDs
-        //If so, change the IDs to standard values
-        CompoundFilter standardizer = new CompoundFilter();
-
-        //Filter out mod blocks except some of our own
-        //This comes after ID standardization because the mod block filter relies on standardized IDs
-        standardizer.addFilter(new ModBlockFilter(modBlockFilterExceptions,
-                DimDoors.blockDimWall, (byte) 0));
-
-        applyFilter(standardizer);
     }
 
     public static DungeonSchematic copyFromWorld(World world, int x, int y, int z, short width, short height, short length, boolean doCompactBounds) {

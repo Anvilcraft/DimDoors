@@ -398,7 +398,6 @@ public class DungeonHelper {
             DungeonSchematic dungeon = DungeonSchematic.copyFromWorld(world,
                     centerX - MAX_EXPORT_RADIUS, centerY - MAX_EXPORT_RADIUS, centerZ - MAX_EXPORT_RADIUS,
                     MAX_DUNGEON_WIDTH, MAX_DUNGEON_HEIGHT, MAX_DUNGEON_LENGTH, true);
-            dungeon.applyExportFilters(properties);
             dungeon.writeToFile(exportPath);
             return true;
         } catch (Exception e) {
