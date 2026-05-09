@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
@@ -62,8 +63,32 @@ public class BlockDimWallPerm extends Block {
                 destinationX = destinationX + (destinationX >> 4);
                 destinationZ = destinationZ + (destinationZ >> 4);
 
-                int destinationY =
-                    yCoordHelper.getFirstUncovered(overworld, destinationX, 63, destinationZ, true);
+                int destinationY;
+                if (DDProperties.instance().CaveMode) {
+                    // force chunk generation
+                    overworld.getChunkFromChunkCoords(destinationX >> 4, destinationZ >> 4);
+
+                    destinationY = overworld.getHeightValue(destinationX, destinationZ);
+                    if (destinationY > 62) destinationY = 62;
+
+                    // Search to cave
+                    while (!overworld.isAirBlock(destinationX, destinationY, destinationZ)
+                           && destinationY >= 0) {
+                        destinationY--;
+                    }
+
+                    // Search to cave floor
+                    while (overworld.isAirBlock(destinationX, destinationY - 1, destinationZ)
+                           && destinationY >= 0) {
+                        destinationY--;
+                    }
+
+                    if (destinationY < 0) return; // fail
+                } else {
+                    destinationY =
+                        yCoordHelper
+                            .getFirstUncovered(overworld, destinationX, 63, destinationZ, true);
+                }
 
                 //FIXME: Shouldn't we make the player's destination safe BEFORE teleporting him?!
                 //player.setPositionAndUpdate( x, y, z );
@@ -87,6 +112,21 @@ public class BlockDimWallPerm extends Block {
                                 destinationZ + zc,
                                 DimDoors.blockLimbo
                             );
+                        }
+                    }
+                }
+
+                if (DDProperties.instance().CaveMode) {
+                    for (int xc = -3; xc < 4; xc++) {
+                        for (int zc = -3; zc < 4; zc++) {
+                            if (random.nextInt(16) < 1) {
+                                overworld.setBlock(
+                                    destinationX + xc,
+                                    destinationY,
+                                    destinationZ + zc,
+                                    Blocks.torch
+                                );
+                            }
                         }
                     }
                 }

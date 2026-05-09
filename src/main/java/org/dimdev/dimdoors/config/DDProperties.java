@@ -62,6 +62,7 @@ public class DDProperties {
     public final boolean TNFREAKINGT_Enabled;
     public final boolean MonolithTeleportationEnabled;
     public final boolean DangerousLimboMonolithsDisabled;
+    public final boolean CaveMode;
 
     /**
      * Other
@@ -176,7 +177,7 @@ public class DDProperties {
                                "Enable Limbo",
                                true,
                                "Sets whether players are teleported to Limbo when they die in any "
-                               + "pocket dimension"
+                                   + "pocket dimension"
                            )
                            .getBoolean(true);
         LimboReturnsInventoryEnabled =
@@ -202,7 +203,7 @@ public class DDProperties {
                                   "Limbo Entry Range",
                                   500,
                                   "Sets the farthest distance that players may be moved at random "
-                                  + "when sent to Limbo. Must be greater than or equal to 0."
+                                      + "when sent to Limbo. Must be greater than or equal to 0."
                               )
                               .getInt();
         LimboReturnRange =
@@ -212,7 +213,7 @@ public class DDProperties {
                     "Limbo Return Range",
                     500,
                     "Sets the farthest distance that players may be moved at random when sent from "
-                    + "Limbo to the Overworld. Must be greater than or equal to 0."
+                        + "Limbo to the Overworld. Must be greater than or equal to 0."
                 )
                 .getInt();
         DoorRenderingEnabled =
@@ -228,7 +229,7 @@ public class DDProperties {
                                "HOWMUCHTNT",
                                25,
                                "Weighs the chance that a block will not be TNT. Must be greater "
-                               + "than or equal to 0. "
+                                   + "than or equal to 0. "
                                    + "EXPLOSIONS must be set to true for this to have any effect."
                            )
                            .getInt();
@@ -321,6 +322,13 @@ public class DDProperties {
                         + "drop World Thread when it destroys a block. The default chance is 50."
                 )
                 .getInt();
+
+        CaveMode = config.get(
+            Configuration.CATEGORY_GENERAL,
+            "Cave Mode",
+            false,
+            "Generate gateways in caves and return player to cave from limbo."
+        ).getBoolean();
 
         LimboBiomeID  = config.get(CATEGORY_BIOME, "Limbo Biome ID", 148).getInt();
         PocketBiomeID = config.get(CATEGORY_BIOME, "Pocket Biome ID", 147).getInt();

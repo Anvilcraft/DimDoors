@@ -14,6 +14,7 @@ import org.dimdev.dimdoors.core.DimLink;
 import org.dimdev.dimdoors.core.LinkType;
 import org.dimdev.dimdoors.core.NewDimData;
 import org.dimdev.dimdoors.core.PocketManager;
+import org.dimdev.dimdoors.world.LimboProvider;
 import org.dimdev.dimdoors.world.PocketProvider;
 
 public class GatewayGenerator implements IWorldGenerator {
@@ -29,6 +30,8 @@ public class GatewayGenerator implements IWorldGenerator {
     private static final int    OVERWORLD_DIMENSION_ID          = 0;
     private static final int    NETHER_DIMENSION_ID             = -1;
     private static final int    END_DIMENSION_ID                = 1;
+    private static final int    LIMBO_CHANCE                    = 15;
+    private static final int    LIMBO_CLUSTER_CHANCE            = 2;
     private static final String SPIRIT_WORLD_NAME               = "Spirit World";
 
     private ArrayList<BaseGateway> gateways;
@@ -81,14 +84,24 @@ public class GatewayGenerator implements IWorldGenerator {
         // Check if we're allowed to generate rift clusters in this dimension.
         // If so, randomly decide whether to one.
         if (DimDoors.worldProperties.RiftClusterDimensions.isAccepted(dimensionID)
-            && random.nextInt(MAX_CLUSTER_GENERATION_CHANCE) < properties.ClusterGenerationChance) {
+            && random.nextInt(MAX_CLUSTER_GENERATION_CHANCE)
+                   < (world.provider instanceof LimboProvider
+                          ? LIMBO_CLUSTER_CHANCE
+                          : properties.ClusterGenerationChance)) {
             link      = null;
             dimension = null;
             do {
                 //Pick a random point on the surface of the chunk
                 x = chunkX * CHUNK_LENGTH + random.nextInt(CHUNK_LENGTH);
                 z = chunkZ * CHUNK_LENGTH + random.nextInt(CHUNK_LENGTH);
-                y = world.getHeightValue(x, z);
+                y = 0;
+                if (DDProperties.instance().CaveMode) {
+                    int surface = world.getHeightValue(x, z);
+                    while (!world.isAirBlock(x, y, z) && y + 10 < surface) y++;
+                    if (y + 10 >= surface) continue;
+                } else {
+                    y = world.getHeightValue(x, z);
+                }
 
                 //If the point is within the acceptable altitude range, the block above is empty,
                 //and we're not building on bedrock, then generate a rift there
@@ -115,16 +128,24 @@ public class GatewayGenerator implements IWorldGenerator {
         // place one. This only happens if a rift cluster was NOT generated.
         else if (DimDoors.worldProperties.RiftGatewayDimensions.isAccepted(dimensionID)
                  && random.nextInt(MAX_GATEWAY_GENERATION_CHANCE)
-                        < properties.GatewayGenerationChance) {
+                        < (world.provider instanceof LimboProvider
+                               ? LIMBO_CHANCE
+                               : properties.GatewayGenerationChance)) {
             valid = false;
             x = y = z = 0; //Stop the compiler from freaking out
 
             //Check locations for the gateway until we are satisfied or run out of attempts.
             for (attempts = 0; attempts < MAX_GATEWAY_GENERATION_ATTEMPTS && !valid; attempts++) {
                 //Pick a random point on the surface of the chunk and check its materials
-                x     = chunkX * CHUNK_LENGTH + random.nextInt(CHUNK_LENGTH);
-                z     = chunkZ * CHUNK_LENGTH + random.nextInt(CHUNK_LENGTH);
-                y     = world.getHeightValue(x, z);
+                x = chunkX * CHUNK_LENGTH + random.nextInt(CHUNK_LENGTH);
+                z = chunkZ * CHUNK_LENGTH + random.nextInt(CHUNK_LENGTH);
+                if (DDProperties.instance().CaveMode) {
+                    int surface = world.getHeightValue(x, z);
+                    while (!world.isAirBlock(x, y, z) && y + 10 < surface) y++;
+                    if (y + 10 >= surface) continue;
+                } else {
+                    y = world.getHeightValue(x, z);
+                }
                 valid = checkGatewayLocation(world, x, y, z);
             }
 
