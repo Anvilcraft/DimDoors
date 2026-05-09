@@ -1,11 +1,9 @@
 package org.dimdev.dimdoors.schematic;
 
+import java.util.ArrayList;
 import net.minecraft.block.Block;
 
-import java.util.ArrayList;
-
 public class CompoundFilter extends SchematicFilter {
-
     private final ArrayList<SchematicFilter> filters;
 
     public CompoundFilter() {
@@ -13,16 +11,12 @@ public class CompoundFilter extends SchematicFilter {
         filters = new ArrayList<SchematicFilter>();
     }
 
-    public void addFilter(SchematicFilter filter) {
-        filters.add(filter);
-    }
+    public void addFilter(SchematicFilter filter) { filters.add(filter); }
 
     @Override
     protected boolean initialize(Schematic schematic, Block[] blocks, byte[] metadata) {
         for (SchematicFilter filter : filters) {
-            if (!filter.initialize(schematic, blocks, metadata)) {
-                return false;
-            }
+            if (!filter.initialize(schematic, blocks, metadata)) { return false; }
         }
         return !filters.isEmpty();
     }
@@ -30,9 +24,7 @@ public class CompoundFilter extends SchematicFilter {
     @Override
     protected boolean finish() {
         for (SchematicFilter filter : filters) {
-            if (!filter.finish()) {
-                return false;
-            }
+            if (!filter.finish()) { return false; }
         }
         return true;
     }
@@ -40,9 +32,7 @@ public class CompoundFilter extends SchematicFilter {
     @Override
     protected boolean applyToBlock(int index, Block[] blocks, byte[] metadata) {
         for (SchematicFilter filter : filters) {
-            if (filter.applyToBlock(index, blocks, metadata)) {
-                return filter.terminates();
-            }
+            if (filter.applyToBlock(index, blocks, metadata)) { return filter.terminates(); }
         }
         return false;
     }

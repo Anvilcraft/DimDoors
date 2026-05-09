@@ -4,7 +4,7 @@ import org.dimdev.dimdoors.Point3D;
 
 public class PartitionNode extends BoundingBox {
     private PartitionNode parent;
-    private PartitionNode leftChild = null;
+    private PartitionNode leftChild  = null;
     private PartitionNode rightChild = null;
 
     public PartitionNode(int width, int height, int length) {
@@ -17,21 +17,13 @@ public class PartitionNode extends BoundingBox {
         this.parent = parent;
     }
 
-    public boolean isLeaf() {
-        return (leftChild == null && rightChild == null);
-    }
+    public boolean isLeaf() { return (leftChild == null && rightChild == null); }
 
-    public PartitionNode leftChild() {
-        return leftChild;
-    }
+    public PartitionNode leftChild() { return leftChild; }
 
-    public PartitionNode rightChild() {
-        return rightChild;
-    }
+    public PartitionNode rightChild() { return rightChild; }
 
-    public PartitionNode parent() {
-        return parent;
-    }
+    public PartitionNode parent() { return parent; }
 
     public void splitByX(int rightStart) {
         if (!this.isLeaf()) {
@@ -40,8 +32,16 @@ public class PartitionNode extends BoundingBox {
         if (rightStart <= minCorner.getX() || rightStart > maxCorner.getX()) {
             throw new IllegalArgumentException("The specified cutting plane is invalid.");
         }
-        leftChild = new PartitionNode(this, minCorner, new Point3D(rightStart - 1, maxCorner.getY(), maxCorner.getZ()));
-        rightChild = new PartitionNode(this, new Point3D(rightStart, minCorner.getY(), minCorner.getZ()), maxCorner);
+        leftChild = new PartitionNode(
+            this,
+            minCorner,
+            new Point3D(rightStart - 1, maxCorner.getY(), maxCorner.getZ())
+        );
+        rightChild = new PartitionNode(
+            this,
+            new Point3D(rightStart, minCorner.getY(), minCorner.getZ()),
+            maxCorner
+        );
     }
 
     public void splitByY(int rightStart) {
@@ -51,8 +51,16 @@ public class PartitionNode extends BoundingBox {
         if (rightStart <= minCorner.getY() || rightStart > maxCorner.getY()) {
             throw new IllegalArgumentException("The specified cutting plane is invalid.");
         }
-        leftChild = new PartitionNode(this, minCorner, new Point3D(maxCorner.getX(), rightStart - 1, maxCorner.getZ()));
-        rightChild = new PartitionNode(this, new Point3D(minCorner.getX(), rightStart, minCorner.getZ()), maxCorner);
+        leftChild = new PartitionNode(
+            this,
+            minCorner,
+            new Point3D(maxCorner.getX(), rightStart - 1, maxCorner.getZ())
+        );
+        rightChild = new PartitionNode(
+            this,
+            new Point3D(minCorner.getX(), rightStart, minCorner.getZ()),
+            maxCorner
+        );
     }
 
     public void splitByZ(int rightStart) {
@@ -62,16 +70,22 @@ public class PartitionNode extends BoundingBox {
         if (rightStart <= minCorner.getZ() || rightStart > maxCorner.getZ()) {
             throw new IllegalArgumentException("The specified cutting plane is invalid.");
         }
-        leftChild = new PartitionNode(this, minCorner, new Point3D(maxCorner.getX(), maxCorner.getY(), rightStart - 1));
-        rightChild = new PartitionNode(this, new Point3D(minCorner.getX(), minCorner.getY(), rightStart), maxCorner);
+        leftChild = new PartitionNode(
+            this,
+            minCorner,
+            new Point3D(maxCorner.getX(), maxCorner.getY(), rightStart - 1)
+        );
+        rightChild = new PartitionNode(
+            this,
+            new Point3D(minCorner.getX(), minCorner.getY(), rightStart),
+            maxCorner
+        );
     }
 
     public void remove() {
         if (parent != null) {
-            if (parent.leftChild == this)
-                parent.leftChild = null;
-            else
-                parent.rightChild = null;
+            if (parent.leftChild == this) parent.leftChild = null;
+            else parent.rightChild = null;
             parent = null;
         }
     }

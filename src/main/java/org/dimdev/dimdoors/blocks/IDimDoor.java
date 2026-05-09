@@ -7,7 +7,8 @@ import net.minecraft.world.World;
 
 public interface IDimDoor {
     /**
-     * A function to enter a dim door and traverse its link, called when a player collides with an open door
+     * A function to enter a dim door and traverse its link, called when a player collides with an
+     * open door
      *
      * @param world
      * @param x
@@ -41,5 +42,4 @@ public interface IDimDoor {
      * @return
      */
     boolean isDoorOnRift(World world, int x, int y, int z);
-
 }

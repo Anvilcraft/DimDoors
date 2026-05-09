@@ -1,8 +1,6 @@
 package org.dimdev.dimdoors.world;
 
-import org.dimdev.dimdoors.core.NewDimData;
-import org.dimdev.dimdoors.core.PocketManager;
-import org.dimdev.dimdoors.ticking.CustomLimboPopulator;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.world.ChunkPosition;
@@ -10,8 +8,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.ChunkProviderGenerate;
-
-import java.util.List;
+import org.dimdev.dimdoors.core.NewDimData;
+import org.dimdev.dimdoors.core.PocketManager;
+import org.dimdev.dimdoors.ticking.CustomLimboPopulator;
 
 public class PocketGenerator extends ChunkProviderGenerate {
     private final World worldObj;
@@ -26,9 +25,7 @@ public class PocketGenerator extends ChunkProviderGenerate {
     }
 
     @Override
-    public void func_147424_a(int par1, int par2, Block[] blocks) {
-
-    }
+    public void func_147424_a(int par1, int par2, Block[] blocks) {}
 
     @Override
     public boolean unloadQueuedChunks() {
@@ -37,8 +34,8 @@ public class PocketGenerator extends ChunkProviderGenerate {
 
     @Override
     public Chunk provideChunk(int chunkX, int chunkZ) {
-        Block[] var3 = new Block[32768];
-        Chunk chunk = new Chunk(worldObj, var3, chunkX, chunkZ);
+        Block[] var3  = new Block[32768];
+        Chunk   chunk = new Chunk(worldObj, var3, chunkX, chunkZ);
 
         if (!chunk.isTerrainPopulated) {
             chunk.isTerrainPopulated = true;
@@ -53,9 +50,7 @@ public class PocketGenerator extends ChunkProviderGenerate {
     }
 
     @Override
-    public void populate(IChunkProvider chunkProvider, int chunkX, int chunkZ) {
-
-    }
+    public void populate(IChunkProvider chunkProvider, int chunkX, int chunkZ) {}
 
     @SuppressWarnings("rawtypes")
     @Override

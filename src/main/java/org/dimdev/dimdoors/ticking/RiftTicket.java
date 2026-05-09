@@ -3,13 +3,12 @@ package org.dimdev.dimdoors.ticking;
 import org.dimdev.dimdoors.util.Point4D;
 
 public class RiftTicket implements Comparable<RiftTicket> {
-
-    private final long timestamp;
+    private final long    timestamp;
     private final Point4D location;
 
     public RiftTicket(Point4D location, long timestamp) {
         this.timestamp = timestamp;
-        this.location = location;
+        this.location  = location;
     }
 
     @Override
@@ -22,12 +21,7 @@ public class RiftTicket implements Comparable<RiftTicket> {
         return 0;
     }
 
-    public long timestamp() {
-        return timestamp;
-    }
+    public long timestamp() { return timestamp; }
 
-    public Point4D location() {
-        return location;
-    }
-
+    public Point4D location() { return location; }
 }

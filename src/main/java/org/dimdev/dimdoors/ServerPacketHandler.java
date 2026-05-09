@@ -27,7 +27,6 @@ public class ServerPacketHandler {
         @Override
         public void update(ClientDimData message) {
             // TODO Auto-generated method stub
-
         }
     }
 

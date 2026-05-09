@@ -1,7 +1,7 @@
 package org.dimdev.dimdoors.schematic;
 
-import org.dimdev.dimdoors.Point3D;
 import net.minecraft.world.World;
+import org.dimdev.dimdoors.Point3D;
 
 public class CompactBoundsOperation extends WorldOperation {
     private int minX;
@@ -11,12 +11,18 @@ public class CompactBoundsOperation extends WorldOperation {
     private int maxY;
     private int maxZ;
 
-    public CompactBoundsOperation() {
-        super("CompactBoundsOperation");
-    }
+    public CompactBoundsOperation() { super("CompactBoundsOperation"); }
 
     @Override
-    protected boolean initialize(World world, int x, int y, int z, int width, int height, int length) {
+    protected boolean initialize(
+        World world,
+        int   x,
+        int   y,
+        int   z,
+        int   width,
+        int   height,
+        int   length
+    ) {
         minX = Integer.MAX_VALUE;
         minY = Integer.MAX_VALUE;
         minZ = Integer.MAX_VALUE;
@@ -55,11 +61,7 @@ public class CompactBoundsOperation extends WorldOperation {
         return true;
     }
 
-    public Point3D getMaxCorner() {
-        return new Point3D(maxX, maxY, maxZ);
-    }
+    public Point3D getMaxCorner() { return new Point3D(maxX, maxY, maxZ); }
 
-    public Point3D getMinCorner() {
-        return new Point3D(minX, minY, minZ);
-    }
+    public Point3D getMinCorner() { return new Point3D(minX, minY, minZ); }
 }

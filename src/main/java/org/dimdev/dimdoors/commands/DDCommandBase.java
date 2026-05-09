@@ -7,20 +7,20 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChatComponentText;
 
 /*
- * An abstract base class for our Dimensional Doors commands. This cleans up the code a little and provides
- * some convenience improvements.
+ * An abstract base class for our Dimensional Doors commands. This cleans up the code a little and
+ * provides some convenience improvements.
  */
 public abstract class DDCommandBase extends CommandBase {
     private final String name;
     private final String[] formats;
 
     public DDCommandBase(String name, String format) {
-        this.name = name;
-        this.formats = new String[]{format};
+        this.name    = name;
+        this.formats = new String[] { format };
     }
 
     public DDCommandBase(String name, String[] formats) {
-        this.name = name;
+        this.name    = name;
         this.formats = formats;
     }
 
@@ -58,16 +58,14 @@ public abstract class DDCommandBase extends CommandBase {
     @Override
     public final void processCommand(ICommandSender sender, String[] command) {
         //Forward the command
-        EntityPlayer player = getCommandSenderAsPlayer(sender);
+        EntityPlayer    player = getCommandSenderAsPlayer(sender);
         DDCommandResult result = processCommand(player, command);
 
         //If the command failed, send the player a status message.
         if (result.failed()) {
             if (result.shouldPrintUsage()) {
                 //Send the argument formats for this command
-                for (String format : formats) {
-                    sendChat(player, "Usage: " + name + " " + format);
-                }
+                for (String format : formats) { sendChat(player, "Usage: " + name + " " + format); }
             }
             sendChat(player, result.getMessage());
         }

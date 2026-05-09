@@ -1,35 +1,30 @@
 package org.dimdev.dimdoors.world.gateways;
 
-import org.dimdev.dimdoors.Point3D;
+import net.minecraft.block.Block;
 import org.dimdev.dimdoors.DimDoors;
+import org.dimdev.dimdoors.Point3D;
 import org.dimdev.dimdoors.schematic.Schematic;
 import org.dimdev.dimdoors.schematic.SchematicFilter;
-import net.minecraft.block.Block;
 
 public class GatewayBlockFilter extends SchematicFilter {
-
-    private static final short STANDARD_WARP_DOOR_ID = 1975;
+    private static final short STANDARD_WARP_DOOR_ID        = 1975;
     private static final short STANDARD_DIMENSIONAL_DOOR_ID = 1970;
-    private static final short STANDARD_TRANSIENT_DOOR_ID = 1979;
+    private static final short STANDARD_TRANSIENT_DOOR_ID   = 1979;
 
-    private int entranceOrientation;
+    private int       entranceOrientation;
     private Schematic schematic;
-    private Point3D entranceDoorLocation;
+    private Point3D   entranceDoorLocation;
 
     public GatewayBlockFilter() {
         super("GatewayEntranceFinder");
         this.entranceDoorLocation = null;
-        this.entranceOrientation = 0;
-        this.schematic = null;
+        this.entranceOrientation  = 0;
+        this.schematic            = null;
     }
 
-    public int getEntranceOrientation() {
-        return entranceOrientation;
-    }
+    public int getEntranceOrientation() { return entranceOrientation; }
 
-    public Point3D getEntranceDoorLocation() {
-        return entranceDoorLocation;
-    }
+    public Point3D getEntranceDoorLocation() { return entranceDoorLocation; }
 
     @Override
     protected boolean initialize(Schematic schematic, Block[] blocks, byte[] metadata) {
@@ -45,7 +40,7 @@ public class GatewayBlockFilter extends SchematicFilter {
             indexBelow = schematic.calculateIndexBelow(index);
             if (indexBelow >= 0 && blocks[indexBelow] == DimDoors.dimensionalDoor) {
                 entranceDoorLocation = schematic.calculatePoint(index);
-                entranceOrientation = (metadata[indexBelow] & 3);
+                entranceOrientation  = (metadata[indexBelow] & 3);
                 return true;
             }
         }
@@ -53,7 +48,7 @@ public class GatewayBlockFilter extends SchematicFilter {
             indexBelow = schematic.calculateIndexBelow(index);
             if (indexBelow >= 0 && blocks[indexBelow] == DimDoors.transientDoor) {
                 entranceDoorLocation = schematic.calculatePoint(index);
-                entranceOrientation = (metadata[indexBelow] & 3);
+                entranceOrientation  = (metadata[indexBelow] & 3);
                 return true;
             }
         }
@@ -61,7 +56,7 @@ public class GatewayBlockFilter extends SchematicFilter {
             indexBelow = schematic.calculateIndexBelow(index);
             if (indexBelow >= 0 && blocks[indexBelow] == DimDoors.warpDoor) {
                 entranceDoorLocation = schematic.calculatePoint(index);
-                entranceOrientation = (metadata[indexBelow] & 3);
+                entranceOrientation  = (metadata[indexBelow] & 3);
                 return true;
             }
         }

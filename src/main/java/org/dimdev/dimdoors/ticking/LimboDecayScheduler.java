@@ -6,7 +6,6 @@ import org.dimdev.dimdoors.world.LimboDecay;
  * Handles scheduling of periodic fast Limbo decay operations.
  */
 public class LimboDecayScheduler implements IRegularTickReceiver {
-
     private static final int LIMBO_DECAY_INTERVAL = 10; //Apply fast decay every 10 ticks
 
     private final LimboDecay decay;

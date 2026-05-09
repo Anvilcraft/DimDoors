@@ -1,16 +1,14 @@
 package org.dimdev.dimdoors.world.gateways;
 
-import org.dimdev.dimdoors.config.DDProperties;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
+import org.dimdev.dimdoors.config.DDProperties;
 
 public class GatewayTwoPillars extends BaseSchematicGateway {
     private static final int GATEWAY_RADIUS = 4;
 
-    public GatewayTwoPillars(DDProperties properties) {
-        super(properties);
-    }
+    public GatewayTwoPillars(DDProperties properties) { super(properties); }
 
     @Override
     protected void generateRandomBits(World world, int x, int y, int z) {
@@ -23,8 +21,9 @@ public class GatewayTwoPillars extends BaseSchematicGateway {
                 //This prevents us from building over a cliff, on the peak of a mountain,
                 //or the surface of the ocean or a frozen lake.
                 if (world.isBlockNormalCubeDefault(x + xc, y - 1, z + zc, false)) {
-                    //Randomly choose whether to place bricks or not. The math is designed so that the
-                    //chances of placing a block decrease as we get farther from the gateway's center.
+                    //Randomly choose whether to place bricks or not. The math is designed so that
+                    //the chances of placing a block decrease as we get farther from the gateway's
+                    //center.
                     if (Math.abs(xc) + Math.abs(zc) < world.rand.nextInt(2) + 3) {
                         //Place Stone Bricks
                         world.setBlock(x + xc, y, z + zc, block, 0, 3);

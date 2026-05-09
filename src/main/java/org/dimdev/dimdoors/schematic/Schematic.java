@@ -1,6 +1,8 @@
 package org.dimdev.dimdoors.schematic;
 
-import org.dimdev.dimdoors.Point3D;
+import java.io.*;
+import java.util.LinkedList;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
@@ -8,53 +10,63 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
-
-import java.io.*;
-import java.util.LinkedList;
-import java.util.List;
+import org.dimdev.dimdoors.Point3D;
 
 /**
- * Represents an MC schematic and provides functions for loading, storing, and manipulating schematics.
- * This functionality has no dependencies to Dimensional Doors.
+ * Represents an MC schematic and provides functions for loading, storing, and manipulating
+ * schematics. This functionality has no dependencies to Dimensional Doors.
  */
 public class Schematic {
-
     protected short width;
     protected short height;
     protected short length;
 
-    protected Block[] blocks;
-    protected byte[] metadata;
+    protected Block[]    blocks;
+    protected byte[]     metadata;
     protected NBTTagList tileEntities;
 
-    protected Schematic(short width, short height, short length, String[] blockPalette, short[] blockIds, byte[] metadata, NBTTagList tileEntities) {
-        this.width = width;
-        this.height = height;
-        this.length = length;
-        this.metadata = metadata;
+    protected Schematic(
+        short      width,
+        short      height,
+        short      length,
+        String[]   blockPalette,
+        short[]    blockIds,
+        byte[]     metadata,
+        NBTTagList tileEntities
+    ) {
+        this.width        = width;
+        this.height       = height;
+        this.length       = length;
+        this.metadata     = metadata;
         this.tileEntities = tileEntities;
 
-        if (blockPalette != null)
-            loadBlockList(blockPalette, blockIds);
+        if (blockPalette != null) loadBlockList(blockPalette, blockIds);
     }
 
-    protected Schematic(short width, short height, short length, Block[] blocks, byte[] metadata, NBTTagList tileEntities) {
-        this.width = width;
-        this.height = height;
-        this.length = length;
-        this.blocks = blocks;
-        this.metadata = metadata;
+    protected Schematic(
+        short      width,
+        short      height,
+        short      length,
+        Block[]    blocks,
+        byte[]     metadata,
+        NBTTagList tileEntities
+    ) {
+        this.width        = width;
+        this.height       = height;
+        this.length       = length;
+        this.blocks       = blocks;
+        this.metadata     = metadata;
         this.tileEntities = tileEntities;
     }
 
     protected Schematic(Schematic source) {
         //Shallow copy constructor - critical for code reuse in derived classes since
         //source's fields will be inaccessible if the derived class is in another package.
-        this.width = source.width;
-        this.height = source.height;
-        this.length = source.length;
-        this.blocks = source.blocks;
-        this.metadata = source.metadata;
+        this.width        = source.width;
+        this.height       = source.height;
+        this.length       = source.length;
+        this.blocks       = source.blocks;
+        this.metadata     = source.metadata;
         this.tileEntities = source.tileEntities;
     }
 
@@ -67,9 +79,7 @@ public class Schematic {
             blockObjPalette[i] = (Block) Block.blockRegistry.getObject(blockPalette[i]);
         }
 
-        for (int i = 0; i < blockIds.length; i++) {
-            this.blocks[i] = blockObjPalette[blockIds[i]];
-        }
+        for (int i = 0; i < blockIds.length; i++) { this.blocks[i] = blockObjPalette[blockIds[i]]; }
     }
 
     public int calculateIndex(int x, int y, int z) {
@@ -84,48 +94,38 @@ public class Schematic {
     }
 
     public Point3D calculatePoint(int index) {
-        int y = index / (width * length);
+        int y  = index / (width * length);
         index -= y * width * length;
-        int z = index / width;
+        int z  = index / width;
         index -= z * width;
-        int x = index;
+        int x  = index;
 
         return new Point3D(x, y, z);
     }
 
-    public int calculateIndexBelow(int index) {
-        return index - (width * length);
-    }
+    public int calculateIndexBelow(int index) { return index - (width * length); }
 
-    public short getWidth() {
-        return width;
-    }
+    public short getWidth() { return width; }
 
-    public short getHeight() {
-        return height;
-    }
+    public short getHeight() { return height; }
 
-    public short getLength() {
-        return length;
-    }
+    public short getLength() { return length; }
 
     public Block getBlock(int x, int y, int z) {
         return (Block) Block.blockRegistry.getObject(blocks[calculateIndex(x, y, z)]);
     }
 
-    public byte getBlockMetadata(int x, int y, int z) {
-        return metadata[calculateIndex(x, y, z)];
-    }
+    public byte getBlockMetadata(int x, int y, int z) { return metadata[calculateIndex(x, y, z)]; }
 
-    public NBTTagList getTileEntities() {
-        return (NBTTagList) tileEntities.copy();
-    }
+    public NBTTagList getTileEntities() { return (NBTTagList) tileEntities.copy(); }
 
-    public static Schematic readFromFile(String schematicPath) throws FileNotFoundException, InvalidSchematicException {
+    public static Schematic readFromFile(String schematicPath)
+        throws FileNotFoundException, InvalidSchematicException {
         return readFromFile(new File(schematicPath));
     }
 
-    public static Schematic readFromFile(File schematicFile) throws FileNotFoundException, InvalidSchematicException {
+    public static Schematic readFromFile(File schematicFile)
+        throws FileNotFoundException, InvalidSchematicException {
         // There is no resource leak... readFromStream() closes the stream TWICE.
         return readFromStream(new FileInputStream(schematicFile));
     }
@@ -135,34 +135,35 @@ public class Schematic {
         return readFromStream(schematicStream);
     }
 
-    public static Schematic readFromStream(InputStream schematicStream) throws InvalidSchematicException {
+    public static Schematic readFromStream(InputStream schematicStream)
+        throws InvalidSchematicException {
         short width;
         short height;
         short length;
-        int volume;
-        int pairs;
+        int   volume;
+        int   pairs;
 
-        byte[] metadata = null;            //block metadata
-        byte[] lowBits = null;            //first 8 bits of the block IDs
-        byte[] highBits = null;            //additional 4 bits of the block IDs
-        short[] blockIds = null;            //list of combined block IDs
-        String[] blockPalette = null;
-        NBTTagList tileEntities = null;    //storage for tile entities in NBT form
-        NBTTagCompound schematicTag;    //the NBT data extracted from the schematic file
-        boolean hasExtendedBlockIDs;    //indicates whether the schematic contains extended block IDs
+        byte[]         metadata     = null; //block metadata
+        byte[]         lowBits      = null; //first 8 bits of the block IDs
+        byte[]         highBits     = null; //additional 4 bits of the block IDs
+        short[]        blockIds     = null; //list of combined block IDs
+        String[]       blockPalette = null;
+        NBTTagList     tileEntities = null; //storage for tile entities in NBT form
+        NBTTagCompound schematicTag;        //the NBT data extracted from the schematic file
+        boolean hasExtendedBlockIDs; //indicates whether the schematic contains extended block IDs
 
         try {
             try {
                 schematicTag = CompressedStreamTools.readCompressed(schematicStream);
-                schematicStream.close(); //readCompressed() probably closes the stream anyway, but close again to be sure.
+                schematicStream.close(); //readCompressed() probably closes the stream anyway, but
+                                         //close again to be sure.
             } catch (Exception ex) {
                 ex.printStackTrace();
                 throw new InvalidSchematicException("The schematic could not be decoded.");
-
             }
 
             //load size of schematic to generate
-            width = schematicTag.getShort("Width");
+            width  = schematicTag.getShort("Width");
             height = schematicTag.getShort("Height");
             length = schematicTag.getShort("Length");
             volume = width * length * height;
@@ -174,11 +175,12 @@ public class Schematic {
             if (length < 0)
                 throw new InvalidSchematicException("The schematic cannot have a negative length.");
 
-
             NBTTagList nbtPalette = schematicTag.getTagList("Palette", 8);
 
             if (nbtPalette.tagCount() < 1) {
-                throw new InvalidSchematicException("The schematic must have a valid block palette.");
+                throw new InvalidSchematicException(
+                    "The schematic must have a valid block palette."
+                );
             }
 
             blockPalette = new String[nbtPalette.tagCount()];
@@ -188,17 +190,24 @@ public class Schematic {
             }
 
             //load block info
-            lowBits = schematicTag.getByteArray("Blocks");
-            highBits = schematicTag.getByteArray("AddBlocks");
-            metadata = schematicTag.getByteArray("Data");
+            lowBits             = schematicTag.getByteArray("Blocks");
+            highBits            = schematicTag.getByteArray("AddBlocks");
+            metadata            = schematicTag.getByteArray("Data");
             hasExtendedBlockIDs = (highBits.length != 0);
 
             if (volume != lowBits.length)
-                throw new InvalidSchematicException("The schematic has data for fewer blocks than its dimensions indicate.");
+                throw new InvalidSchematicException(
+                    "The schematic has data for fewer blocks than its dimensions indicate."
+                );
             if (volume != metadata.length)
-                throw new InvalidSchematicException("The schematic has metadata for fewer blocks than its dimensions indicate.");
+                throw new InvalidSchematicException(
+                    "The schematic has metadata for fewer blocks than its dimensions indicate."
+                );
             if (volume > 2 * highBits.length && hasExtendedBlockIDs)
-                throw new InvalidSchematicException("The schematic has extended block IDs for fewer blocks than its dimensions indicate.");
+                throw new InvalidSchematicException(
+                    "The schematic has extended block IDs for fewer blocks than its dimensions "
+                    + "indicate."
+                );
 
             blockIds = new short[volume];
             if (hasExtendedBlockIDs) {
@@ -206,12 +215,12 @@ public class Schematic {
                 pairs = volume - (volume & 1);
                 int index;
                 for (index = 0; index < pairs; index += 2) {
-                    blockIds[index] = (short) (((highBits[index >> 1] & 0x0F) << 8) + (lowBits[index] & 0xFF));
-                    blockIds[index + 1] = (short) (((highBits[index >> 1] & 0xF0) << 4) + (lowBits[index + 1] & 0xFF));
+                    blockIds[index] =
+                        (short) (((highBits[index >> 1] & 0x0F) << 8) + (lowBits[index] & 0xFF));
+                    blockIds[index + 1] = (short) (((highBits[index >> 1] & 0xF0) << 4)
+                                                   + (lowBits[index + 1] & 0xFF));
                 }
-                if (index < volume) {
-                    blockIds[index] = lowBits[index >> 1];
-                }
+                if (index < volume) { blockIds[index] = lowBits[index >> 1]; }
             } else {
                 //Copy the blockIDs
                 for (int index = 0; index < volume; index++) {
@@ -222,33 +231,53 @@ public class Schematic {
             for (int i = 0; i < blockIds.length; i++) {
                 int paletteIndex = blockIds[i];
                 if (paletteIndex < 0 || paletteIndex >= blockPalette.length) {
-                    throw new InvalidSchematicException("Block entry referenced a non-existant palette entry.");
+                    throw new InvalidSchematicException(
+                        "Block entry referenced a non-existant palette entry."
+                    );
                 }
             }
 
             //Get the list of tile entities
             tileEntities = schematicTag.getTagList("TileEntities", 10);
 
-            Schematic result = new Schematic(width, height, length, blockPalette, blockIds, metadata, tileEntities);
+            Schematic result = new Schematic(
+                width,
+                height,
+                length,
+                blockPalette,
+                blockIds,
+                metadata,
+                tileEntities
+            );
             return result;
         } catch (InvalidSchematicException ex) {
             //Throw the exception again to pass it to the caller.
             throw ex;
         } catch (Exception ex) {
-            throw new InvalidSchematicException("An unexpected error occurred while trying to decode the schematic.", ex);
+            throw new InvalidSchematicException(
+                "An unexpected error occurred while trying to decode the schematic.",
+                ex
+            );
         }
     }
 
-    public static Schematic copyFromWorld(World world, int x, int y, int z, short width, short height, short length, boolean doCompactBounds) {
+    public static Schematic copyFromWorld(
+        World   world,
+        int     x,
+        int     y,
+        int     z,
+        short   width,
+        short   height,
+        short   length,
+        boolean doCompactBounds
+    ) {
         if (doCompactBounds) {
             //Adjust the vertical bounds to reasonable values if necessary
             int worldHeight = world.getHeight();
-            int fixedY = (y < 0) ? 0 : y;
+            int fixedY      = (y < 0) ? 0 : y;
             int fixedHeight = height + y - fixedY;
 
-            if (fixedHeight + fixedY >= worldHeight) {
-                fixedHeight = worldHeight - fixedY;
-            }
+            if (fixedHeight + fixedY >= worldHeight) { fixedHeight = worldHeight - fixedY; }
 
             //Compact the area to be copied to remove empty borders
             CompactBoundsOperation compactor = new CompactBoundsOperation();
@@ -256,35 +285,58 @@ public class Schematic {
             Point3D minCorner = compactor.getMinCorner();
             Point3D maxCorner = compactor.getMaxCorner();
 
-            short compactWidth = (short) (maxCorner.getX() - minCorner.getX() + 1);
+            short compactWidth  = (short) (maxCorner.getX() - minCorner.getX() + 1);
             short compactHeight = (short) (maxCorner.getY() - minCorner.getY() + 1);
             short compactLength = (short) (maxCorner.getZ() - minCorner.getZ() + 1);
 
-            return copyFromWorld(world, minCorner.getX(), minCorner.getY(), minCorner.getZ(),
-                    compactWidth, compactHeight, compactLength);
+            return copyFromWorld(
+                world,
+                minCorner.getX(),
+                minCorner.getY(),
+                minCorner.getZ(),
+                compactWidth,
+                compactHeight,
+                compactLength
+            );
         } else {
             return copyFromWorld(world, x, y, z, width, height, length);
         }
     }
 
-    private static Schematic copyFromWorld(World world, int x, int y, int z, short width, short height, short length) {
+    private static Schematic copyFromWorld(
+        World world,
+        int   x,
+        int   y,
+        int   z,
+        short width,
+        short height,
+        short length
+    ) {
         //Short and sweet ^_^
         WorldCopyOperation copier = new WorldCopyOperation();
         copier.apply(world, x, y, z, width, height, length);
-        return new Schematic(width, height, length, copier.getBlocks(), copier.getMetadata(), copier.getTileEntities());
+        return new Schematic(
+            width,
+            height,
+            length,
+            copier.getBlocks(),
+            copier.getMetadata(),
+            copier.getTileEntities()
+        );
     }
 
     private static boolean encodeBlockIDs(short[] blocks, byte[] lowBits, byte[] highBits) {
-        int index;
-        int length = blocks.length - (blocks.length & 1);
+        int     index;
+        int     length      = blocks.length - (blocks.length & 1);
         boolean hasHighBits = false;
         for (index = 0; index < length; index += 2) {
-            highBits[index >> 1] = (byte) (((blocks[index] >> 8) & 0x0F) + ((blocks[index + 1] >> 4) & 0xF0));
+            highBits[index >> 1] =
+                (byte) (((blocks[index] >> 8) & 0x0F) + ((blocks[index + 1] >> 4) & 0xF0));
             hasHighBits |= (highBits[index >> 1] != 0);
         }
         if (index < blocks.length) {
             highBits[index >> 1] = (byte) ((blocks[index] >> 8) & 0x0F);
-            hasHighBits |= (highBits[index >> 1] != 0);
+            hasHighBits         |= (highBits[index >> 1] != 0);
         }
         for (index = 0; index < blocks.length; index++) {
             lowBits[index] = (byte) (blocks[index] & 0xFF);
@@ -292,10 +344,14 @@ public class Schematic {
         return hasHighBits;
     }
 
-    private static void reduceToPalette(Block[] blocks, List<String> blockPalette, short[] blockIds) {
+    private static void reduceToPalette(
+        Block[]      blocks,
+        List<String> blockPalette,
+        short[]      blockIds
+    ) {
         for (int i = 0; i < blocks.length; i++) {
-            String blockName = Block.blockRegistry.getNameForObject(blocks[i]);
-            int blockIndex = blockPalette.indexOf(blockName);
+            String blockName  = Block.blockRegistry.getNameForObject(blocks[i]);
+            int    blockIndex = blockPalette.indexOf(blockName);
 
             if (blockIndex < 0) {
                 blockIndex = blockPalette.size();
@@ -306,18 +362,24 @@ public class Schematic {
         }
     }
 
-    public NBTTagCompound writeToNBT() {
-        return writeToNBT(true);
-    }
+    public NBTTagCompound writeToNBT() { return writeToNBT(true); }
 
     protected NBTTagCompound writeToNBT(boolean copyTileEntities) {
         return writeToNBT(width, height, length, blocks, metadata, tileEntities, copyTileEntities);
     }
 
-    protected static NBTTagCompound writeToNBT(short width, short height, short length, Block[] blocks, byte[] metadata,
-                                               NBTTagList tileEntities, boolean copyTileEntities) {
-        //This is the main storage function. Schematics are really compressed NBT tags, so if we can generate
-        //the tags, most of the work is done. All the other storage functions will rely on this one.
+    protected static NBTTagCompound writeToNBT(
+        short      width,
+        short      height,
+        short      length,
+        Block[]    blocks,
+        byte[]     metadata,
+        NBTTagList tileEntities,
+        boolean    copyTileEntities
+    ) {
+        //This is the main storage function. Schematics are really compressed NBT tags, so if we can
+        //generate the tags, most of the work is done. All the other storage functions will rely on
+        //this one.
 
         NBTTagCompound schematicTag = new NBTTagCompound();
 
@@ -329,7 +391,7 @@ public class Schematic {
         schematicTag.setString("Materials", "Alpha");
 
         List<String> blockPalette = new LinkedList<String>();
-        short[] blockIds = new short[blocks.length];
+        short[]      blockIds     = new short[blocks.length];
         reduceToPalette(blocks, blockPalette, blockIds);
 
         NBTTagList paletteNBT = new NBTTagList();
@@ -337,16 +399,14 @@ public class Schematic {
 
         schematicTag.setTag("Palette", paletteNBT);
 
-        byte[] lowBits = new byte[blocks.length];
-        byte[] highBits = new byte[(blocks.length >> 1) + (blocks.length & 1)];
+        byte[]  lowBits        = new byte[blocks.length];
+        byte[]  highBits       = new byte[(blocks.length >> 1) + (blocks.length & 1)];
         boolean hasExtendedIDs = encodeBlockIDs(blockIds, lowBits, highBits);
 
         schematicTag.setByteArray("Blocks", lowBits);
         schematicTag.setByteArray("Data", metadata);
 
-        if (hasExtendedIDs) {
-            schematicTag.setByteArray("AddBlocks", highBits);
-        }
+        if (hasExtendedIDs) { schematicTag.setByteArray("AddBlocks", highBits); }
 
         if (copyTileEntities) {
             //Used when the result of this function will be passed outside this class.
@@ -376,7 +436,14 @@ public class Schematic {
         return filter.apply(this, this.blocks, this.metadata);
     }
 
-    public void copyToWorld(World world, int x, int y, int z, boolean notifyClients, boolean ignoreAir) {
+    public void copyToWorld(
+        World   world,
+        int     x,
+        int     y,
+        int     z,
+        boolean notifyClients,
+        boolean ignoreAir
+    ) {
         if (notifyClients) {
             copyToWorld(world, x, y, z, new WorldBlockSetter(false, true, ignoreAir));
         } else {
@@ -385,8 +452,8 @@ public class Schematic {
     }
 
     protected void copyToWorld(World world, int x, int y, int z, IBlockSetter blockSetter) {
-        //This isn't implemented as a WorldOperation because it doesn't quite fit the structure of those operations.
-        //It's not worth the trouble in this case.
+        //This isn't implemented as a WorldOperation because it doesn't quite fit the structure of
+        //those operations. It's not worth the trouble in this case.
         int index;
         int count;
         int dx, dy, dz;
@@ -396,7 +463,8 @@ public class Schematic {
         for (dy = 0; dy < height; dy++) {
             for (dz = 0; dz < length; dz++) {
                 for (dx = 0; dx < width; dx++) {
-                    blockSetter.setBlock(world, x + dx, y + dy, z + dz, blocks[index], metadata[index]);
+                    blockSetter
+                        .setBlock(world, x + dx, y + dy, z + dz, blocks[index], metadata[index]);
                     index++;
                 }
             }
@@ -407,9 +475,9 @@ public class Schematic {
         for (index = 0; index < count; index++) {
             NBTTagCompound tileTag = tileEntities.getCompoundTagAt(index);
             //Rewrite its location to be in world coordinates
-            dx = tileTag.getInteger("x") + x;
-            dy = tileTag.getInteger("y") + y;
-            dz = tileTag.getInteger("z") + z;
+            dx                     = tileTag.getInteger("x") + x;
+            dy                     = tileTag.getInteger("y") + y;
+            dz                     = tileTag.getInteger("z") + z;
             tileTag.setInteger("x", dx);
             tileTag.setInteger("y", dy);
             tileTag.setInteger("z", dz);

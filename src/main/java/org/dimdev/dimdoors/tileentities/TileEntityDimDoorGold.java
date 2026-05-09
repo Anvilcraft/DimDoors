@@ -1,15 +1,15 @@
 package org.dimdev.dimdoors.tileentities;
 
+import net.minecraftforge.common.ForgeChunkManager;
+import net.minecraftforge.common.ForgeChunkManager.Ticket;
 import org.dimdev.dimdoors.IChunkLoader;
 import org.dimdev.dimdoors.core.NewDimData;
 import org.dimdev.dimdoors.core.PocketManager;
 import org.dimdev.dimdoors.helpers.ChunkLoaderHelper;
 import org.dimdev.dimdoors.world.PocketBuilder;
-import net.minecraftforge.common.ForgeChunkManager;
-import net.minecraftforge.common.ForgeChunkManager.Ticket;
 
 public class TileEntityDimDoorGold extends TileEntityDimDoor implements IChunkLoader {
-    private Ticket chunkTicket;
+    private Ticket  chunkTicket;
     private boolean initialized = false;
 
     @Override
@@ -24,9 +24,7 @@ public class TileEntityDimDoorGold extends TileEntityDimDoor implements IChunkLo
 
     @Override
     public void updateEntity() {
-        if (!initialized) {
-            initialize(null);
-        }
+        if (!initialized) { initialize(null); }
     }
 
     @Override
@@ -72,8 +70,10 @@ public class TileEntityDimDoorGold extends TileEntityDimDoor implements IChunkLo
         // 2. The dimension must be a pocket dimension
         // 3. The door must be linked so that it's clear that it's not a normal door
 
-        return (dimension.isPocketDimension() && dimension.getLink(xCoord, yCoord, zCoord) != null &&
-                PocketBuilder.calculateDefaultBounds(dimension).contains(xCoord, yCoord, zCoord));
+        return (
+            dimension.isPocketDimension() && dimension.getLink(xCoord, yCoord, zCoord) != null
+            && PocketBuilder.calculateDefaultBounds(dimension).contains(xCoord, yCoord, zCoord)
+        );
     }
 
     @Override

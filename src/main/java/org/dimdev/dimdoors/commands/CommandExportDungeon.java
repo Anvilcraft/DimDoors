@@ -1,23 +1,23 @@
 package org.dimdev.dimdoors.commands;
 
+import java.io.File;
+import net.minecraft.entity.player.EntityPlayer;
 import org.dimdev.dimdoors.config.DDProperties;
 import org.dimdev.dimdoors.helpers.DungeonHelper;
-import net.minecraft.entity.player.EntityPlayer;
-
-import java.io.File;
 
 public class CommandExportDungeon extends DDCommandBase {
     private static CommandExportDungeon instance = null;
 
     private CommandExportDungeon() {
-        super("dd-export", new String[]{
-                "<dungeon type> <dungeon name> <'open' | 'closed'> [weight]",
-                "<schematic name> override"});
+        super(
+            "dd-export",
+            new String[] { "<dungeon type> <dungeon name> <'open' | 'closed'> [weight]",
+                           "<schematic name> override" }
+        );
     }
 
     public static CommandExportDungeon instance() {
-        if (instance == null)
-            instance = new CommandExportDungeon();
+        if (instance == null) instance = new CommandExportDungeon();
 
         return instance;
     }
@@ -35,12 +35,8 @@ public class CommandExportDungeon extends DDCommandBase {
 
         DungeonHelper dungeonHelper = DungeonHelper.instance();
 
-        if (command.length < 2) {
-            return DDCommandResult.TOO_FEW_ARGUMENTS;
-        }
-        if (command.length > 4) {
-            return DDCommandResult.TOO_MANY_ARGUMENTS;
-        }
+        if (command.length < 2) { return DDCommandResult.TOO_FEW_ARGUMENTS; }
+        if (command.length > 4) { return DDCommandResult.TOO_MANY_ARGUMENTS; }
 
         //Check if we received the 2-argument version
         if (command.length == 2) {
@@ -51,7 +47,10 @@ public class CommandExportDungeon extends DDCommandBase {
                     return exportDungeon(sender, command[0]);
                 }
                 //The schematic name contains illegal characters. Inform the user.
-                return new DDCommandResult("Error: Invalid schematic name. Please use only letters, numbers, dashes, and underscores.");
+                return new DDCommandResult(
+                    "Error: Invalid schematic name. Please use only letters, numbers, dashes, and "
+                    + "underscores."
+                );
             }
             //The command is malformed in some way. Assume that the user meant to use
             //the 3-argument version and report an error.
@@ -63,60 +62,67 @@ public class CommandExportDungeon extends DDCommandBase {
         //during the save file format rewrite. ~SenseiKiwi
 
         if (!dungeonHelper.validateDungeonType(command[0], dungeonHelper.getDungeonPack("ruins"))) {
-            return new DDCommandResult("Error: Invalid dungeon type. Please use one of the existing types.");
+            return new DDCommandResult(
+                "Error: Invalid dungeon type. Please use one of the existing types."
+            );
         }
         if (!DungeonHelper.DUNGEON_NAME_PATTERN.matcher(command[1]).matches()) {
-            return new DDCommandResult("Error: Invalid dungeon name. Please use only letters, numbers, and dashes.");
+            return new DDCommandResult(
+                "Error: Invalid dungeon name. Please use only letters, numbers, and dashes."
+            );
         }
         if (!command[2].equalsIgnoreCase("open") && !command[2].equalsIgnoreCase("closed")) {
-            return new DDCommandResult("Error: Please specify whether the dungeon is 'open' or 'closed'.");
+            return new DDCommandResult(
+                "Error: Please specify whether the dungeon is 'open' or 'closed'."
+            );
         }
 
         //If there are no more arguments, export the dungeon.
-        if (command.length == 3) {
-            return exportDungeon(sender, join(command, "_", 0, 3));
-        }
+        if (command.length == 3) { return exportDungeon(sender, join(command, "_", 0, 3)); }
 
         //Validate the weight argument
         try {
             int weight = Integer.parseInt(command[3]);
-            if (weight >= DungeonHelper.MIN_DUNGEON_WEIGHT && weight <= DungeonHelper.MAX_DUNGEON_WEIGHT) {
+            if (weight >= DungeonHelper.MIN_DUNGEON_WEIGHT
+                && weight <= DungeonHelper.MAX_DUNGEON_WEIGHT) {
                 return exportDungeon(sender, join(command, "_", 0, 4));
             }
-        } catch (Exception e) {
-        }
+        } catch (Exception e) {}
 
         //If we've reached this point, then we must have an invalid weight.
-        return new DDCommandResult("Invalid dungeon weight. Please specify a weight between "
-                + DungeonHelper.MIN_DUNGEON_WEIGHT + " and " + DungeonHelper.MAX_DUNGEON_WEIGHT + ", inclusive.");
+        return new DDCommandResult(
+            "Invalid dungeon weight. Please specify a weight between "
+            + DungeonHelper.MIN_DUNGEON_WEIGHT + " and " + DungeonHelper.MAX_DUNGEON_WEIGHT
+            + ", inclusive."
+        );
     }
 
     private static DDCommandResult exportDungeon(EntityPlayer player, String name) {
-        DDProperties properties = DDProperties.instance();
+        DDProperties  properties    = DDProperties.instance();
         DungeonHelper dungeonHelper = DungeonHelper.instance();
 
-        int x = (int) player.posX;
-        int y = (int) player.posY;
-        int z = (int) player.posZ;
-        String exportPath = properties.CustomSchematicDirectory + File.separator + name + ".schematic";
+        int    x = (int) player.posX;
+        int    y = (int) player.posY;
+        int    z = (int) player.posZ;
+        String exportPath =
+            properties.CustomSchematicDirectory + File.separator + name + ".schematic";
         if (dungeonHelper.exportDungeon(player.worldObj, x, y, z, exportPath)) {
             sendChat(player, ("Saved dungeon schematic in " + exportPath));
-            dungeonHelper.registerDungeon(exportPath, dungeonHelper.getDungeonPack("ruins"), false, true);
+            dungeonHelper
+                .registerDungeon(exportPath, dungeonHelper.getDungeonPack("ruins"), false, true);
             return DDCommandResult.SUCCESS;
         }
         return new DDCommandResult("Error: Failed to save dungeon schematic!");
     }
 
     private static String join(String[] source, String delimiter, int start, int end) {
-        //TODO: This function should be moved to a helper, but we have several single-function helpers as is.
-        //I find that to be worse than keeping this private. ~SenseiKiwi
+        //TODO: This function should be moved to a helper, but we have several single-function
+        //helpers as is. I find that to be worse than keeping this private. ~SenseiKiwi
 
-        int index;
-        int length = 0;
+        int           index;
+        int           length = 0;
         StringBuilder buffer;
-        for (index = start; index < end; index++) {
-            length += source[index].length();
-        }
+        for (index = start; index < end; index++) { length += source[index].length(); }
         length += (end - start - 1) * delimiter.length();
 
         buffer = new StringBuilder(length);

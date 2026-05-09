@@ -1,18 +1,16 @@
 package org.dimdev.dimdoors.world.gateways;
 
-import org.dimdev.dimdoors.config.DDProperties;
-import org.dimdev.dimdoors.core.LinkType;
-import org.dimdev.dimdoors.core.PocketManager;
-import org.dimdev.dimdoors.DimDoors;
-import org.dimdev.dimdoors.world.LimboProvider;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemDoor;
 import net.minecraft.world.World;
+import org.dimdev.dimdoors.DimDoors;
+import org.dimdev.dimdoors.config.DDProperties;
+import org.dimdev.dimdoors.core.LinkType;
+import org.dimdev.dimdoors.core.PocketManager;
+import org.dimdev.dimdoors.world.LimboProvider;
 
 public class GatewayLimbo extends BaseGateway {
-    public GatewayLimbo(DDProperties properties) {
-        super(properties);
-    }
+    public GatewayLimbo(DDProperties properties) { super(properties); }
 
     @Override
     public boolean generate(World world, int x, int y, int z) {

@@ -1,8 +1,7 @@
 package org.dimdev.dimdoors.config;
 
-import net.minecraftforge.common.config.Configuration;
-
 import java.io.File;
+import net.minecraftforge.common.config.Configuration;
 
 public class DDWorldProperties {
     /**
@@ -50,16 +49,43 @@ public class DDWorldProperties {
         config.save();
     }
 
-    private static DimensionFilter loadFilter(Configuration config, String prefix, String description) {
-        boolean enableBlacklist = config.get(CATEGORY_WORLD_GENERATION, "Enable " + prefix + " Blacklist", true,
-                "Sets whether " + description + " will not generate in certain blacklisted dimensions. " +
-                        "If set to false, then " + description + " will follow a whitelist instead.").getBoolean(true);
+    private static DimensionFilter loadFilter(
+        Configuration config,
+        String        prefix,
+        String        description
+    ) {
+        boolean enableBlacklist =
+            config
+                .get(
+                    CATEGORY_WORLD_GENERATION,
+                    "Enable " + prefix + " Blacklist",
+                    true,
+                    "Sets whether " + description
+                        + " will not generate in certain blacklisted dimensions. "
+                        + "If set to false, then " + description
+                        + " will follow a whitelist instead."
+                )
+                .getBoolean(true);
 
-        String whitelist = config.get(CATEGORY_WORLD_GENERATION, prefix + " Whitelist", "",
-                "A list of the only dimensions in which " + description + " may generate.").getString();
+        String whitelist =
+            config
+                .get(
+                    CATEGORY_WORLD_GENERATION,
+                    prefix + " Whitelist",
+                    "",
+                    "A list of the only dimensions in which " + description + " may generate."
+                )
+                .getString();
 
-        String blacklist = config.get(CATEGORY_WORLD_GENERATION, prefix + " Blacklist", "",
-                "A list of dimensions in which " + description + " may not generate.").getString();
+        String blacklist =
+            config
+                .get(
+                    CATEGORY_WORLD_GENERATION,
+                    prefix + " Blacklist",
+                    "",
+                    "A list of dimensions in which " + description + " may not generate."
+                )
+                .getString();
 
         try {
             if (enableBlacklist) {
@@ -68,8 +94,12 @@ public class DDWorldProperties {
                 return DimensionFilter.parseWhitelist(whitelist);
             }
         } catch (Exception inner) {
-            throw new RuntimeException("An error occurred while loading a whitelist or blacklist setting for " +
-                    description + ". Please make sure that your configuration file is set up correctly.", inner);
+            throw new RuntimeException(
+                "An error occurred while loading a whitelist or blacklist setting for "
+                    + description
+                    + ". Please make sure that your configuration file is set up correctly.",
+                inner
+            );
         }
     }
 }

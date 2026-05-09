@@ -1,18 +1,17 @@
 package org.dimdev.dimdoors.helpers;
 
-import org.dimdev.dimdoors.Point3D;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
+import org.dimdev.dimdoors.Point3D;
 
 public class yCoordHelper {
     private static final int MAXIMUM_UNCOVERED_Y = 245;
 
-    private yCoordHelper() {
-    }
+    private yCoordHelper() {}
 
     public static int getFirstUncovered(World world, int x, int yStart, int z) {
         return getFirstUncovered(world, x, yStart, z, false);
@@ -29,7 +28,8 @@ public class yCoordHelper {
         if (!fromTop) {
             boolean covered = true;
             for (y = yStart; y < height && covered; y++) {
-                covered = isCoveredBlock(chunk, localX, y - 1, localZ) || isCoveredBlock(chunk, localX, y, localZ);
+                covered = isCoveredBlock(chunk, localX, y - 1, localZ)
+                       || isCoveredBlock(chunk, localX, y, localZ);
             }
         } else {
             boolean covered = false;
@@ -44,15 +44,13 @@ public class yCoordHelper {
     }
 
     public static boolean isCoveredBlock(Chunk chunk, int localX, int y, int localZ) {
-        Block block;
+        Block    block;
         Material material;
 
-        if (y < 0)
-            return false;
+        if (y < 0) return false;
 
         block = chunk.getBlock(localX, y, localZ);
-        if (block == null)
-            return false;
+        if (block == null) return false;
 
         material = block.getMaterial();
         return (material.isLiquid() || !material.isReplaceable());
@@ -65,19 +63,19 @@ public class yCoordHelper {
         // We shift the search area into the bounds of a chunk for the sake of simplicity,
         // so that we don't need to worry about working across chunks.
 
-        int localX = x < 0 ? (x % 16) + 16 : (x % 16);
-        int localZ = z < 0 ? (z % 16) + 16 : (z % 16);
+        int localX  = x < 0 ? (x % 16) + 16 : (x % 16);
+        int localZ  = z < 0 ? (z % 16) + 16 : (z % 16);
         int cornerX = x - localX;
         int cornerZ = z - localZ;
-        localX = MathHelper.clamp_int(localX, 1, 14);
-        localZ = MathHelper.clamp_int(localZ, 1, 14);
+        localX      = MathHelper.clamp_int(localX, 1, 14);
+        localZ      = MathHelper.clamp_int(localZ, 1, 14);
 
         Chunk chunk = initializeChunkArea(world, x >> 4, z >> 4);
 
-        int height = world.getActualHeight();
-        int y, dx, dz, blockID, metadata;
+        int     height = world.getActualHeight();
+        int     y, dx, dz, blockID, metadata;
         boolean isSafe;
-        Block block;
+        Block   block;
 
         // Initialize layers to a huge negative number so that we won't
         // consider an area as usable unless it gets reset to 0 first
@@ -92,10 +90,13 @@ public class yCoordHelper {
             isSafe = true;
             for (dx = -1; dx <= 1 && isSafe; dx++) {
                 for (dz = -1; dz <= 1 && isSafe; dz++) {
-                    block = chunk.getBlock(localX + dx, y, localZ + dz);
+                    block    = chunk.getBlock(localX + dx, y, localZ + dz);
                     metadata = chunk.getBlockMetadata(localX + dx, y, localZ + dz);
-                    if (!block.isAir(world, x, y, z) && (!block.getMaterial().isReplaceable() || block.getMaterial().isLiquid())) {
-                        if (!block.getMaterial().isReplaceable() && (!block.isOpaqueCube() || block.hasTileEntity(metadata))) {
+                    if (!block.isAir(world, x, y, z)
+                        && (!block.getMaterial().isReplaceable()
+                            || block.getMaterial().isLiquid())) {
+                        if (!block.getMaterial().isReplaceable()
+                            && (!block.isOpaqueCube() || block.hasTileEntity(metadata))) {
                             isSafe = false;
                         }
                         layers = 0;
@@ -104,9 +105,7 @@ public class yCoordHelper {
             }
             if (isSafe) {
                 layers++;
-                if (layers == 3) {
-                    return new Point3D(localX + cornerX, y - 2, localZ + cornerZ);
-                }
+                if (layers == 3) { return new Point3D(localX + cornerX, y - 2, localZ + cornerZ); }
             }
         }
         return null;
@@ -119,35 +118,38 @@ public class yCoordHelper {
         // We shift the search area into the bounds of a chunk for the sake of simplicity,
         // so that we don't need to worry about working across chunks.
 
-        int localX = x < 0 ? (x % 16) + 16 : (x % 16);
-        int localZ = z < 0 ? (z % 16) + 16 : (z % 16);
+        int localX  = x < 0 ? (x % 16) + 16 : (x % 16);
+        int localZ  = z < 0 ? (z % 16) + 16 : (z % 16);
         int cornerX = x - localX;
         int cornerZ = z - localZ;
-        localX = MathHelper.clamp_int(localX, 1, 14);
-        localZ = MathHelper.clamp_int(localZ, 1, 14);
+        localX      = MathHelper.clamp_int(localX, 1, 14);
+        localZ      = MathHelper.clamp_int(localZ, 1, 14);
 
         Chunk chunk = initializeChunkArea(world, x >> 4, z >> 4);
 
-        int height = world.getActualHeight();
-        int y, dx, dz, blockID, metadata;
+        int     height = world.getActualHeight();
+        int     y, dx, dz, blockID, metadata;
         boolean isSafe;
         boolean hasBlocks;
-        Block block;
-        int layers = 0;
+        Block   block;
+        int     layers = 0;
 
         // Check if a 3x3 layer of blocks is empty
         // Treat non-liquid replaceable blocks like air
         // If we find a layer that contains replaceable blocks or solid opaque blocks without
         // tile entities, then it can serve as the base where we'll place the player and door.
         for (y = Math.min(startY + 2, height - 1); y >= 0; y--) {
-            isSafe = true;
+            isSafe    = true;
             hasBlocks = false;
             for (dx = -1; dx <= 1 && isSafe; dx++) {
                 for (dz = -1; dz <= 1 && isSafe; dz++) {
-                    block = chunk.getBlock(localX + dx, y, localZ + dz);
+                    block    = chunk.getBlock(localX + dx, y, localZ + dz);
                     metadata = chunk.getBlockMetadata(localX + dx, y, localZ + dz);
-                    if (!block.isAir(world, x, y, z) && (!block.getMaterial().isReplaceable() || block.getMaterial().isLiquid())) {
-                        if (!block.getMaterial().isReplaceable() && (!block.isOpaqueCube() || block.hasTileEntity(metadata))) {
+                    if (!block.isAir(world, x, y, z)
+                        && (!block.getMaterial().isReplaceable()
+                            || block.getMaterial().isLiquid())) {
+                        if (!block.getMaterial().isReplaceable()
+                            && (!block.isOpaqueCube() || block.hasTileEntity(metadata))) {
                             if (layers >= 3) {
                                 return new Point3D(localX + cornerX, y + 1, localZ + cornerZ);
                             }
@@ -160,9 +162,7 @@ public class yCoordHelper {
             if (isSafe) {
                 layers++;
                 if (hasBlocks) {
-                    if (layers >= 3) {
-                        return new Point3D(localX + cornerX, y, localZ + cornerZ);
-                    }
+                    if (layers >= 3) { return new Point3D(localX + cornerX, y, localZ + cornerZ); }
                     layers = 0;
                 }
             }
@@ -176,11 +176,9 @@ public class yCoordHelper {
         // (e.g. trees) might intrude into the target chunk.
 
         IChunkProvider provider = world.getChunkProvider();
-        Chunk target = provider.loadChunk(chunkX, chunkZ);
+        Chunk          target   = provider.loadChunk(chunkX, chunkZ);
         for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                provider.loadChunk(chunkX, chunkZ);
-            }
+            for (int dz = -1; dz <= 1; dz++) { provider.loadChunk(chunkX, chunkZ); }
         }
         return target;
     }
@@ -190,24 +188,25 @@ public class yCoordHelper {
         // Search across a 3x3 column
         final int GAP_HEIGHT = 2;
 
-        int localX = x < 0 ? (x % 16) + 16 : (x % 16);
-        int localZ = z < 0 ? (z % 16) + 16 : (z % 16);
+        int localX  = x < 0 ? (x % 16) + 16 : (x % 16);
+        int localZ  = z < 0 ? (z % 16) + 16 : (z % 16);
         int cornerX = x - localX;
         int cornerZ = z - localZ;
-        localX = MathHelper.clamp_int(localX, 1, 14);
-        localZ = MathHelper.clamp_int(localZ, 1, 14);
+        localX      = MathHelper.clamp_int(localX, 1, 14);
+        localZ      = MathHelper.clamp_int(localZ, 1, 14);
 
         Chunk chunk = initializeChunkArea(world, x >> 4, z >> 4);
 
-        int y, dx, dz, index;
-        int height = world.getActualHeight();
-        int[] gaps = new int[9];
+        int   y, dx, dz, index;
+        int   height = world.getActualHeight();
+        int[] gaps   = new int[9];
 
         // Check 3x3 layers of blocks for air spaces
         for (y = Math.min(startY, height - 1); y > 0; y--) {
             for (dx = -1, index = 0; dx <= 1; dx++) {
                 for (dz = -1; dz <= 1; dz++, index++) {
-                    if (!chunk.getBlock(localX + dx, y, localZ + dz).isAir(world, x + dx, y, z + dz)) {
+                    if (!chunk.getBlock(localX + dx, y, localZ + dz)
+                             .isAir(world, x + dx, y, z + dz)) {
                         gaps[index] = 0;
                     } else {
                         gaps[index]++;
@@ -222,7 +221,11 @@ public class yCoordHelper {
             for (dx = -1, index = 0; dx <= 1; dx++) {
                 for (dz = -1; dz <= 1; dz++, index++) {
                     if (gaps[index] == GAP_HEIGHT) {
-                        return new Point3D(localX + cornerX + dx, y + GAP_HEIGHT - 1, localZ + cornerZ + dz);
+                        return new Point3D(
+                            localX + cornerX + dx,
+                            y + GAP_HEIGHT - 1,
+                            localZ + cornerZ + dz
+                        );
                     }
                 }
             }
@@ -242,9 +245,7 @@ public class yCoordHelper {
         }
 
         //Is the bottom of the dungeon at Y >= 0?
-        if (destY < entranceY) {
-            destY = entranceY;
-        }
+        if (destY < entranceY) { destY = entranceY; }
         return destY;
     }
 }

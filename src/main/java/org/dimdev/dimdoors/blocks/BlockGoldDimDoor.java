@@ -1,19 +1,18 @@
 package org.dimdev.dimdoors.blocks;
 
+import net.minecraft.block.material.Material;
+import net.minecraft.item.Item;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.World;
+import org.dimdev.dimdoors.DimDoors;
 import org.dimdev.dimdoors.config.DDProperties;
 import org.dimdev.dimdoors.core.DimLink;
 import org.dimdev.dimdoors.core.LinkType;
 import org.dimdev.dimdoors.core.NewDimData;
 import org.dimdev.dimdoors.core.PocketManager;
-import org.dimdev.dimdoors.DimDoors;
 import org.dimdev.dimdoors.tileentities.TileEntityDimDoorGold;
-import net.minecraft.block.material.Material;
-import net.minecraft.item.Item;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.world.World;
 
 public class BlockGoldDimDoor extends BaseDimDoor {
-
     public BlockGoldDimDoor(Material material, DDProperties properties) {
         super(material, properties);
     }
@@ -22,7 +21,7 @@ public class BlockGoldDimDoor extends BaseDimDoor {
     public void placeLink(World world, int x, int y, int z) {
         if (!world.isRemote && world.getBlock(x, y - 1, z) == this) {
             NewDimData dimension = PocketManager.createDimensionData(world);
-            DimLink link = dimension.getLink(x, y, z);
+            DimLink    link      = dimension.getLink(x, y, z);
             if (link == null) {
                 dimension.createLink(x, y, z, LinkType.POCKET, world.getBlockMetadata(x, y - 1, z));
             }
@@ -38,5 +37,4 @@ public class BlockGoldDimDoor extends BaseDimDoor {
     public TileEntity createNewTileEntity(World world, int metadata) {
         return new TileEntityDimDoorGold();
     }
-
 }

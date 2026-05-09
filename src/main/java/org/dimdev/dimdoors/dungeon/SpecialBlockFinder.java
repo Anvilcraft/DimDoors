@@ -1,58 +1,51 @@
 package org.dimdev.dimdoors.dungeon;
 
+import java.util.ArrayList;
+import net.minecraft.block.Block;
 import org.dimdev.dimdoors.Point3D;
 import org.dimdev.dimdoors.schematic.Schematic;
 import org.dimdev.dimdoors.schematic.SchematicFilter;
-import net.minecraft.block.Block;
-
-import java.util.ArrayList;
 
 public class SpecialBlockFinder extends SchematicFilter {
-
     private final Block warpDoor;
     private final Block dimensionalDoor;
     private final Block monolithSpawnMarker;
     private final Block exitMarker;
-    private int entranceOrientation;
-    private Schematic schematic;
-    private Point3D entranceDoorLocation;
+    private int         entranceOrientation;
+    private Schematic   schematic;
+    private Point3D     entranceDoorLocation;
     private final ArrayList<Point3D> exitDoorLocations;
     private final ArrayList<Point3D> dimensionalDoorLocations;
     private final ArrayList<Point3D> monolithSpawnLocations;
 
-    public SpecialBlockFinder(Block warpDoor, Block dimensionalDoor, Block monolithSpawn, Block exitDoor) {
+    public SpecialBlockFinder(
+        Block warpDoor,
+        Block dimensionalDoor,
+        Block monolithSpawn,
+        Block exitDoor
+    ) {
         super("SpecialBlockFinder");
-        this.warpDoor = warpDoor;
-        this.dimensionalDoor = dimensionalDoor;
-        this.monolithSpawnMarker = monolithSpawn;
-        this.exitMarker = exitDoor;
-        this.entranceDoorLocation = null;
-        this.entranceOrientation = 0;
-        this.exitDoorLocations = new ArrayList<Point3D>();
+        this.warpDoor                 = warpDoor;
+        this.dimensionalDoor          = dimensionalDoor;
+        this.monolithSpawnMarker      = monolithSpawn;
+        this.exitMarker               = exitDoor;
+        this.entranceDoorLocation     = null;
+        this.entranceOrientation      = 0;
+        this.exitDoorLocations        = new ArrayList<Point3D>();
         this.dimensionalDoorLocations = new ArrayList<Point3D>();
-        this.monolithSpawnLocations = new ArrayList<Point3D>();
-        this.schematic = null;
+        this.monolithSpawnLocations   = new ArrayList<Point3D>();
+        this.schematic                = null;
     }
 
-    public int getEntranceOrientation() {
-        return entranceOrientation;
-    }
+    public int getEntranceOrientation() { return entranceOrientation; }
 
-    public Point3D getEntranceDoorLocation() {
-        return entranceDoorLocation;
-    }
+    public Point3D getEntranceDoorLocation() { return entranceDoorLocation; }
 
-    public ArrayList<Point3D> getExitDoorLocations() {
-        return exitDoorLocations;
-    }
+    public ArrayList<Point3D> getExitDoorLocations() { return exitDoorLocations; }
 
-    public ArrayList<Point3D> getDimensionalDoorLocations() {
-        return dimensionalDoorLocations;
-    }
+    public ArrayList<Point3D> getDimensionalDoorLocations() { return dimensionalDoorLocations; }
 
-    public ArrayList<Point3D> getMonolithSpawnLocations() {
-        return monolithSpawnLocations;
-    }
+    public ArrayList<Point3D> getMonolithSpawnLocations() { return monolithSpawnLocations; }
 
     @Override
     protected boolean initialize(Schematic schematic, Block[] blocks, byte[] metadata) {
@@ -87,7 +80,7 @@ public class SpecialBlockFinder extends SchematicFilter {
                     return true;
                 } else if (entranceDoorLocation == null) {
                     entranceDoorLocation = schematic.calculatePoint(index);
-                    entranceOrientation = (metadata[indexBelow] & 3);
+                    entranceOrientation  = (metadata[indexBelow] & 3);
                     return true;
                 }
             }

@@ -1,19 +1,18 @@
 package org.dimdev.dimdoors.schematic;
 
-import org.dimdev.dimdoors.Point3D;
-import org.dimdev.dimdoors.DimDoors;
-import net.minecraft.block.*;
-import net.minecraft.init.Blocks;
-
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.block.*;
+import net.minecraft.init.Blocks;
+import org.dimdev.dimdoors.DimDoors;
+import org.dimdev.dimdoors.Point3D;
 
 public class BlockRotator {
-    //This class is temporary. It's just a place in which to hold the old block rotation and transformation code
-    //until we can rewrite it.
+    //This class is temporary. It's just a place in which to hold the old block rotation and
+    //transformation code until we can rewrite it.
 
-    public final static int EAST_DOOR_METADATA = 0;
-    private final static int BLOCK_ID_COUNT = 4096;
+    public final static int  EAST_DOOR_METADATA = 0;
+    private final static int BLOCK_ID_COUNT     = 4096;
 
     //Provides a fast lookup table for whether blocks have orientations
     private final static Map<Block, Boolean> hasOrientations = new HashMap<Block, Boolean>();
@@ -91,370 +90,171 @@ public class BlockRotator {
     }
 
     private static int rotateMetadataBy90(int metadata, Block block) {
-        //TODO: Replace this horrible function with something prettier. We promise we will for the next version,
-        //after switching to MC 1.6. PADRE, PLEASE FORGIVE OUR SINS.
+        //TODO: Replace this horrible function with something prettier. We promise we will for the
+        //next version, after switching to MC 1.6. PADRE, PLEASE FORGIVE OUR SINS.
 
         if (block == Blocks.log || block == Blocks.log2) {
-            if (metadata >= 4 && metadata < 12) {
-                metadata = (metadata % 8) + 4;
-            }
+            if (metadata >= 4 && metadata < 12) { metadata = (metadata % 8) + 4; }
         } else if (block == Blocks.quartz_block) {
-            if (metadata == 3 || metadata == 4) {
-                metadata = (metadata - 2) % 2 + 3;
-            }
-        } else if (block == Blocks.golden_rail || block == Blocks.detector_rail || block == Blocks.activator_rail) {
+            if (metadata == 3 || metadata == 4) { metadata = (metadata - 2) % 2 + 3; }
+        } else if (block == Blocks.golden_rail || block == Blocks.detector_rail
+                   || block == Blocks.activator_rail) {
             switch (metadata) {
                 //Powered Track/Detector Track/Activator Track (off)
-                case 0:
-                    metadata = 1;
-                    break;
-                case 1:
-                    metadata = 0;
-                    break;
-                case 2:
-                    metadata = 5;
-                    break;
-                case 3:
-                    metadata = 4;
-                    break;
-                case 4:
-                    metadata = 2;
-                    break;
-                case 5:
-                    metadata = 3;
-                    break;
+                case 0: metadata = 1; break;
+                case 1: metadata = 0; break;
+                case 2: metadata = 5; break;
+                case 3: metadata = 4; break;
+                case 4: metadata = 2; break;
+                case 5: metadata = 3; break;
 
                 //Powered Track/Detector Track/Activator Track (on)
-                case 8:
-                    metadata = 9;
-                    break;
-                case 9:
-                    metadata = 8;
-                    break;
-                case 10:
-                    metadata = 13;
-                    break;
-                case 11:
-                    metadata = 12;
-                    break;
-                case 12:
-                    metadata = 10;
-                    break;
-                case 13:
-                    metadata = 11;
-                    break;
+                case 8:  metadata = 9; break;
+                case 9:  metadata = 8; break;
+                case 10: metadata = 13; break;
+                case 11: metadata = 12; break;
+                case 12: metadata = 10; break;
+                case 13: metadata = 11; break;
             }
         } else if (block == Blocks.rail) {
             switch (metadata) {
-                case 0:
-                    metadata = 1;
-                    break;
-                case 1:
-                    metadata = 0;
-                    break;
-                case 8:
-                    metadata = 9;
-                    break;
-                case 9:
-                    metadata = 6;
-                    break;
-                case 6:
-                    metadata = 7;
-                    break;
-                case 7:
-                    metadata = 8;
-                    break;
+                case 0: metadata = 1; break;
+                case 1: metadata = 0; break;
+                case 8: metadata = 9; break;
+                case 9: metadata = 6; break;
+                case 6: metadata = 7; break;
+                case 7: metadata = 8; break;
             }
         } else if (block == Blocks.bed) {
             switch (metadata) {
-                case 2:
-                    metadata = 1;
-                    break;
-                case 1:
-                    metadata = 0;
-                    break;
-                case 0:
-                    metadata = 3;
-                    break;
-                case 3:
-                    metadata = 2;
-                    break;
-                case 10:
-                    metadata = 9;
-                    break;
-                case 9:
-                    metadata = 8;
-                    break;
-                case 8:
-                    metadata = 11;
-                    break;
-                case 11:
-                    metadata = 10;
-                    break;
+                case 2:  metadata = 1; break;
+                case 1:  metadata = 0; break;
+                case 0:  metadata = 3; break;
+                case 3:  metadata = 2; break;
+                case 10: metadata = 9; break;
+                case 9:  metadata = 8; break;
+                case 8:  metadata = 11; break;
+                case 11: metadata = 10; break;
             }
         } else if (block instanceof BlockStairs) {
-
             switch (metadata) {
-                case 0:
-                    metadata = 2;
-                    break;
-                case 1:
-                    metadata = 3;
-                    break;
-                case 2:
-                    metadata = 1;
-                    break;
-                case 3:
-                    metadata = 0;
-                    break;
-                case 7:
-                    metadata = 4;
-                    break;
-                case 6:
-                    metadata = 5;
-                    break;
-                case 5:
-                    metadata = 7;
-                    break;
-                case 4:
-                    metadata = 6;
-                    break;
+                case 0: metadata = 2; break;
+                case 1: metadata = 3; break;
+                case 2: metadata = 1; break;
+                case 3: metadata = 0; break;
+                case 7: metadata = 4; break;
+                case 6: metadata = 5; break;
+                case 5: metadata = 7; break;
+                case 4: metadata = 6; break;
             }
-        } else if (block == Blocks.chest || block == Blocks.trapped_chest || block == Blocks.ladder || block == Blocks.lit_furnace || block == Blocks.furnace) {
+        } else if (block == Blocks.chest || block == Blocks.trapped_chest || block == Blocks.ladder
+                   || block == Blocks.lit_furnace || block == Blocks.furnace) {
             switch (metadata) {
-                case 2:
-                    metadata = 5;
-                    break;
-                case 3:
-                    metadata = 4;
-                    break;
-                case 4:
-                    metadata = 2;
-                    break;
-                case 5:
-                    metadata = 3;
-                    break;
+                case 2: metadata = 5; break;
+                case 3: metadata = 4; break;
+                case 4: metadata = 2; break;
+                case 5: metadata = 3; break;
             }
         } else if (block == Blocks.hopper) {
             switch (metadata) {
-                case 2:
-                    metadata = 5;
-                    break;
-                case 3:
-                    metadata = 4;
-                    break;
-                case 4:
-                    metadata = 2;
-                    break;
-                case 5:
-                    metadata = 3;
-                    break;
-                case 10:
-                    metadata = 13;
-                    break;
-                case 11:
-                    metadata = 12;
-                    break;
-                case 12:
-                    metadata = 10;
-                    break;
-                case 13:
-                    metadata = 11;
-                    break;
+                case 2:  metadata = 5; break;
+                case 3:  metadata = 4; break;
+                case 4:  metadata = 2; break;
+                case 5:  metadata = 3; break;
+                case 10: metadata = 13; break;
+                case 11: metadata = 12; break;
+                case 12: metadata = 10; break;
+                case 13: metadata = 11; break;
             }
         } else if (block == Blocks.vine) {
             switch (metadata) {
-
-                case 1:
-                    metadata = 2;
-                    break;
-                case 2:
-                    metadata = 4;
-                    break;
-                case 4:
-                    metadata = 8;
-                    break;
-                case 8:
-                    metadata = 1;
-                    break;
+                case 1: metadata = 2; break;
+                case 2: metadata = 4; break;
+                case 4: metadata = 8; break;
+                case 8: metadata = 1; break;
             }
         } else if (block == Blocks.wall_sign) {
             switch (metadata) {
-
-                case 3:
-                    metadata = 4;
-                    break;
-                case 2:
-                    metadata = 5;
-                    break;
-                case 4:
-                    metadata = 2;
-                    break;
-                case 5:
-                    metadata = 3;
-                    break;
+                case 3: metadata = 4; break;
+                case 2: metadata = 5; break;
+                case 4: metadata = 2; break;
+                case 5: metadata = 3; break;
             }
         } else if (block == Blocks.standing_sign) {
             switch (metadata) {
-                case 0:
-                    metadata = 4;
-                    break;
-                case 1:
-                    metadata = 5;
-                    break;
-                case 2:
-                    metadata = 6;
-                    break;
-                case 3:
-                    metadata = 7;
-                    break;
-                case 4:
-                    metadata = 8;
-                    break;
-                case 5:
-                    metadata = 9;
-                    break;
-                case 6:
-                    metadata = 10;
-                    break;
-                case 7:
-                    metadata = 11;
-                    break;
-                case 8:
-                    metadata = 12;
-                    break;
-                case 9:
-                    metadata = 13;
-                    break;
-                case 10:
-                    metadata = 14;
-                    break;
-                case 11:
-                    metadata = 15;
-                    break;
-                case 12:
-                    metadata = 0;
-                    break;
-                case 13:
-                    metadata = 1;
-                    break;
-                case 14:
-                    metadata = 2;
-                    break;
-                case 15:
-                    metadata = 3;
-                    break;
+                case 0:  metadata = 4; break;
+                case 1:  metadata = 5; break;
+                case 2:  metadata = 6; break;
+                case 3:  metadata = 7; break;
+                case 4:  metadata = 8; break;
+                case 5:  metadata = 9; break;
+                case 6:  metadata = 10; break;
+                case 7:  metadata = 11; break;
+                case 8:  metadata = 12; break;
+                case 9:  metadata = 13; break;
+                case 10: metadata = 14; break;
+                case 11: metadata = 15; break;
+                case 12: metadata = 0; break;
+                case 13: metadata = 1; break;
+                case 14: metadata = 2; break;
+                case 15: metadata = 3; break;
             }
-        } else if (block == Blocks.lever || block == Blocks.stone_button || block == Blocks.wooden_button || block == Blocks.torch || block == Blocks.unlit_redstone_torch || block == Blocks.redstone_torch) {
+        } else if (block == Blocks.lever || block == Blocks.stone_button
+                   || block == Blocks.wooden_button || block == Blocks.torch
+                   || block == Blocks.unlit_redstone_torch || block == Blocks.redstone_torch) {
             switch (metadata) {
-                case 12:
-                    metadata = 9;
-                    break;
-                case 11:
-                    metadata = 10;
-                    break;
-                case 10:
-                    metadata = 12;
-                    break;
-                case 9:
-                    metadata = 11;
-                    break;
-                case 2:
-                    metadata = 4;
-                    break;
-                case 3:
-                    metadata = 2;
-                    break;
-                case 1:
-                    metadata = 3;
-                    break;
-                case 4:
-                    metadata = 1;
-                    break;
+                case 12: metadata = 9; break;
+                case 11: metadata = 10; break;
+                case 10: metadata = 12; break;
+                case 9:  metadata = 11; break;
+                case 2:  metadata = 4; break;
+                case 3:  metadata = 2; break;
+                case 1:  metadata = 3; break;
+                case 4:  metadata = 1; break;
             }
-        } else if (block == Blocks.piston || block == Blocks.piston_head || block == Blocks.sticky_piston || block == Blocks.dispenser || block == Blocks.dropper) {
+        } else if (block == Blocks.piston || block == Blocks.piston_head
+                   || block == Blocks.sticky_piston || block == Blocks.dispenser
+                   || block == Blocks.dropper) {
             switch (metadata) {
-                case 4:
-                    metadata = 2;
-                    break;
-                case 5:
-                    metadata = 3;
-                    break;
-                case 13:
-                    metadata = 11;
-                    break;
-                case 12:
-                    metadata = 10;
-                    break;
-                case 3:
-                    metadata = 4;
-                    break;
-                case 2:
-                    metadata = 5;
-                    break;
-                case 11:
-                    metadata = 12;
-                    break;
-                case 10:
-                    metadata = 13;
-                    break;
+                case 4:  metadata = 2; break;
+                case 5:  metadata = 3; break;
+                case 13: metadata = 11; break;
+                case 12: metadata = 10; break;
+                case 3:  metadata = 4; break;
+                case 2:  metadata = 5; break;
+                case 11: metadata = 12; break;
+                case 10: metadata = 13; break;
             }
-        } else if (block instanceof BlockRedstoneRepeater || block instanceof BlockDoor || block == Blocks.tripwire_hook || block instanceof BlockRedstoneComparator) {
+        } else if (block instanceof BlockRedstoneRepeater || block instanceof BlockDoor
+                   || block == Blocks.tripwire_hook || block instanceof BlockRedstoneComparator) {
             switch (metadata) {
-                case 0:
-                    metadata = 1;
-                    break;
-                case 1:
-                    metadata = 2;
-                    break;
-                case 2:
-                    metadata = 3;
-                    break;
-                case 3:
-                    metadata = 0;
-                    break;
-                case 4:
-                    metadata = 5;
-                    break;
-                case 5:
-                    metadata = 6;
-                    break;
-                case 6:
-                    metadata = 7;
-                    break;
-                case 7:
-                    metadata = 4;
-                    break;
-                case 8:
-                    metadata = 9;
-                    break;
-                case 9:
-                    metadata = 10;
-                    break;
-                case 10:
-                    metadata = 11;
-                    break;
-                case 11:
-                    metadata = 8;
-                    break;
-                case 12:
-                    metadata = 13;
-                    break;
-                case 13:
-                    metadata = 14;
-                    break;
-                case 14:
-                    metadata = 15;
-                    break;
-                case 15:
-                    metadata = 12;
-                    break;
+                case 0:  metadata = 1; break;
+                case 1:  metadata = 2; break;
+                case 2:  metadata = 3; break;
+                case 3:  metadata = 0; break;
+                case 4:  metadata = 5; break;
+                case 5:  metadata = 6; break;
+                case 6:  metadata = 7; break;
+                case 7:  metadata = 4; break;
+                case 8:  metadata = 9; break;
+                case 9:  metadata = 10; break;
+                case 10: metadata = 11; break;
+                case 11: metadata = 8; break;
+                case 12: metadata = 13; break;
+                case 13: metadata = 14; break;
+                case 14: metadata = 15; break;
+                case 15: metadata = 12; break;
             }
         }
         return metadata;
     }
 
-    public static void transformPoint(Point3D position, Point3D srcOrigin, int angle, Point3D destOrigin) {
+    public static void transformPoint(
+        Point3D position,
+        Point3D srcOrigin,
+        int     angle,
+        Point3D destOrigin
+    ) {
         //This function receives a position (e.g. point in schematic space), translates it relative
         //to a source coordinate system (e.g. the point that will be the center of a schematic),
         //then rotates and translates it to obtain the corresponding point in a destination
@@ -462,7 +262,8 @@ public class BlockRotator {
         //The result is returned by overwriting the original position so that new object references
         //aren't needed. That way, repeated use of this function will not incur as much overhead.
 
-        //Position is only overwritten at the end, so it's okay to provide it as srcOrigin or destOrigin as well.
+        //Position is only overwritten at the end, so it's okay to provide it as srcOrigin or
+        //destOrigin as well.
 
         int tx = position.getX() - srcOrigin.getX();
         int ty = position.getY() - srcOrigin.getY();
@@ -476,7 +277,7 @@ public class BlockRotator {
         //Adjust angle into the expected range
         if (angle < 0) {
             int correction = -(angle / 4);
-            angle = angle + 4 * (correction + 1);
+            angle          = angle + 4 * (correction + 1);
         }
         angle = angle % 4;
 

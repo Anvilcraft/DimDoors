@@ -4,7 +4,7 @@ import java.util.HashMap;
 
 public class DDLogger {
     private static DDLogger instance;
-    private StringBuilder log;
+    private StringBuilder   log;
     private final HashMap<String, DDTimer> timers = new HashMap<String, DDTimer>();
 
     private DDLogger() {
@@ -14,31 +14,27 @@ public class DDLogger {
 
     // SenseiKiwi: I changed this to private to guarantee that the logger isn't being used anywhere.
     private static DDLogger logger() {
-        if (instance == null) {
-            instance = new DDLogger();
-        }
+        if (instance == null) { instance = new DDLogger(); }
         return instance;
     }
 
     private class DDTimer {
         final String description;
-        Long startTime;
-        Long endTime;
-        boolean stopped = false;
+        Long         startTime;
+        Long         endTime;
+        boolean      stopped = false;
 
-        private DDTimer(String description) {
-            this.description = description;
-        }
+        private DDTimer(String description) { this.description = description; }
 
-        private void start() {
-            this.startTime = System.nanoTime();
-        }
+        private void start() { this.startTime = System.nanoTime(); }
 
         private void stop(long endTime) {
             this.endTime = endTime;
             if (!this.stopped) {
                 this.stopped = true;
-                log.append(this.description + " took " + this.getDuration() + " seconds to execute.\n");
+                log.append(
+                    this.description + " took " + this.getDuration() + " seconds to execute.\n"
+                );
             }
         }
 
@@ -46,9 +42,7 @@ public class DDLogger {
          * @return the duration in seconds, returns -1 if it still running
          */
         public double getDuration() {
-            if (this.stopped) {
-                return (this.endTime - this.startTime) / 1000000000D;
-            }
+            if (this.stopped) { return (this.endTime - this.startTime) / 1000000000D; }
             return -1;
         }
     }
@@ -72,22 +66,15 @@ public class DDLogger {
      * @return
      */
     public static double stopTimer(String description) {
-        long endTime = System.nanoTime();
-        DDTimer timer = logger().timers.get(description);
-        if (timer == null) {
-            return -1;
-        }
+        long    endTime = System.nanoTime();
+        DDTimer timer   = logger().timers.get(description);
+        if (timer == null) { return -1; }
         timer.stop(endTime);
         logger().timers.remove(description);
         return timer.getDuration();
     }
 
-    public String printLog() {
-        return this.log.toString();
-    }
+    public String printLog() { return this.log.toString(); }
 
-    public void clearLog() {
-        this.log = new StringBuilder();
-    }
-
+    public void clearLog() { this.log = new StringBuilder(); }
 }

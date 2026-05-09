@@ -1,15 +1,8 @@
 package org.dimdev.dimdoors.blocks;
 
-import org.dimdev.dimdoors.config.DDProperties;
-import org.dimdev.dimdoors.core.DDTeleporter;
-import org.dimdev.dimdoors.core.DimLink;
-import org.dimdev.dimdoors.core.LinkType;
-import org.dimdev.dimdoors.core.PocketManager;
-import org.dimdev.dimdoors.items.ItemDDKey;
-import org.dimdev.dimdoors.DimDoors;
-import org.dimdev.dimdoors.tileentities.TileEntityDimDoor;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockDoor;
 import net.minecraft.block.ITileEntityProvider;
@@ -27,8 +20,14 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-
-import java.util.Random;
+import org.dimdev.dimdoors.DimDoors;
+import org.dimdev.dimdoors.config.DDProperties;
+import org.dimdev.dimdoors.core.DDTeleporter;
+import org.dimdev.dimdoors.core.DimLink;
+import org.dimdev.dimdoors.core.LinkType;
+import org.dimdev.dimdoors.core.PocketManager;
+import org.dimdev.dimdoors.items.ItemDDKey;
+import org.dimdev.dimdoors.tileentities.TileEntityDimDoor;
 
 public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEntityProvider {
     protected final DDProperties properties;
@@ -49,8 +48,10 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
     public void registerBlockIcons(IIconRegister iconRegister) {
         upperTextures = new IIcon[2];
         lowerTextures = new IIcon[2];
-        upperTextures[0] = iconRegister.registerIcon(DimDoors.modid + ":" + this.getUnlocalizedName() + "_upper");
-        lowerTextures[0] = iconRegister.registerIcon(DimDoors.modid + ":" + this.getUnlocalizedName() + "_lower");
+        upperTextures[0] =
+            iconRegister.registerIcon(DimDoors.modid + ":" + this.getUnlocalizedName() + "_upper");
+        lowerTextures[0] =
+            iconRegister.registerIcon(DimDoors.modid + ":" + this.getUnlocalizedName() + "_lower");
         upperTextures[1] = new IconFlipped(upperTextures[0], true, false);
         lowerTextures[1] = new IconFlipped(lowerTextures[0], true, false);
     }
@@ -70,20 +71,25 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
     }
 
     @Override
-    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
-
+    public boolean onBlockActivated(
+        World        world,
+        int          x,
+        int          y,
+        int          z,
+        EntityPlayer player,
+        int          side,
+        float        hitX,
+        float        hitY,
+        float        hitZ
+    ) {
         ItemStack stack = player.inventory.getCurrentItem();
-        if (stack != null && stack.getItem() instanceof ItemDDKey) {
-            return false;
-        }
+        if (stack != null && stack.getItem() instanceof ItemDDKey) { return false; }
 
-        if (!checkCanOpen(world, x, y, z, player)) {
-            return false;
-        }
+        if (!checkCanOpen(world, x, y, z, player)) { return false; }
 
-        int metadata = this.func_150012_g(world, x, y, z);
+        int metadata    = this.func_150012_g(world, x, y, z);
         int newMetadata = metadata & 7;
-        newMetadata ^= 4;
+        newMetadata    ^= 4;
 
         if ((metadata & 8) == 0) {
             world.setBlockMetadataWithNotify(x, y, z, newMetadata, 2);
@@ -100,20 +106,26 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
     @Override
     public void onBlockAdded(World world, int x, int y, int z) {
         this.placeLink(world, x, y, z);
-        world.setTileEntity(x, y, z, this.createNewTileEntity(world, world.getBlockMetadata(x, y, z)));
+        world.setTileEntity(
+            x,
+            y,
+            z,
+            this.createNewTileEntity(world, world.getBlockMetadata(x, y, z))
+        );
         this.updateAttachedTile(world, x, y, z);
     }
 
     /**
-     * Retrieves the block texture to use based on the display side. Args: iBlockAccess, x, y, z, side
+     * Retrieves the block texture to use based on the display side. Args: iBlockAccess, x, y, z,
+     * side
      */
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(IBlockAccess blockAccess, int x, int y, int z, int side) {
         if (side != 1 && side != 0) {
-            int fullMetadata = func_150012_g(blockAccess, x, y, z);
-            int orientation = fullMetadata & 3;
-            boolean reversed = false;
+            int     fullMetadata = func_150012_g(blockAccess, x, y, z);
+            int     orientation  = fullMetadata & 3;
+            boolean reversed     = false;
 
             if (isDoorOpen(fullMetadata)) {
                 if (orientation == 0 && side == 2) {
@@ -136,28 +148,24 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
                     reversed = !reversed;
                 }
 
-                if ((fullMetadata & 16) != 0) {
-                    reversed = !reversed;
-                }
+                if ((fullMetadata & 16) != 0) { reversed = !reversed; }
             }
-            if (isUpperDoorBlock(fullMetadata)) {
-                return this.upperTextures[reversed ? 1 : 0];
-            }
+            if (isUpperDoorBlock(fullMetadata)) { return this.upperTextures[reversed ? 1 : 0]; }
             return this.lowerTextures[reversed ? 1 : 0];
         }
         return this.lowerTextures[0];
     }
 
-    //Called to update the render information on the tile entity. Could probably implement a data watcher,
-    //but this works fine and is more versatile I think.
+    //Called to update the render information on the tile entity. Could probably implement a data
+    //watcher, but this works fine and is more versatile I think.
     public BaseDimDoor updateAttachedTile(World world, int x, int y, int z) {
         DimDoors.proxy.updateDoorTE(this, world, x, y, z);
         TileEntity tile = world.getTileEntity(x, y, z);
         if (tile instanceof TileEntityDimDoor) {
-            int metadata = world.getBlockMetadata(x, y, z);
-            TileEntityDimDoor dimTile = (TileEntityDimDoor) tile;
-            dimTile.openOrClosed = isDoorOnRift(world, x, y, z) && isUpperDoorBlock(metadata);
-            dimTile.orientation = this.func_150012_g(world, x, y, z) & 7;
+            int               metadata = world.getBlockMetadata(x, y, z);
+            TileEntityDimDoor dimTile  = (TileEntityDimDoor) tile;
+            dimTile.openOrClosed       = isDoorOnRift(world, x, y, z) && isUpperDoorBlock(metadata);
+            dimTile.orientation        = this.func_150012_g(world, x, y, z) & 7;
         }
         return this;
     }
@@ -168,9 +176,7 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
 
     public DimLink getLink(World world, int x, int y, int z) {
         DimLink link = PocketManager.getLink(x, y, z, world.provider.dimensionId);
-        if (link != null) {
-            return link;
-        }
+        if (link != null) { return link; }
 
         if (isUpperDoorBlock(world.getBlockMetadata(x, y, z))) {
             link = PocketManager.getLink(x, y - 1, z, world.provider.dimensionId);
@@ -182,8 +188,9 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
     }
 
     /**
-     * Is this block (a) opaque and (b) a full 1m cube?  This determines whether or not to render the shared face of two
-     * adjacent blocks and also whether the player can attach torches, redstone wire, etc to this block.
+     * Is this block (a) opaque and (b) a full 1m cube?  This determines whether or not to render
+     * the shared face of two adjacent blocks and also whether the player can attach torches,
+     * redstone wire, etc to this block.
      */
     @Override
     public void updateTick(World par1World, int par2, int par3, int par4, Random par5Random) {
@@ -191,15 +198,19 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
     }
 
     @Override
-    public void setBlockBoundsBasedOnState(IBlockAccess par1IBlockAccess, int par2, int par3, int par4) {
+    public void setBlockBoundsBasedOnState(
+        IBlockAccess par1IBlockAccess,
+        int          par2,
+        int          par3,
+        int          par4
+    ) {
         this.setDoorRotation(func_150012_g(par1IBlockAccess, par2, par3, par4));
     }
-
 
     public void setDoorRotation(int par1) {
         float var2 = 0.1875F;
         this.setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 2.0F, 1.0F);
-        int var3 = par1 & 3;
+        int     var3 = par1 & 3;
         boolean var4 = (par1 & 4) != 0;
         boolean var5 = (par1 & 16) != 0;
 
@@ -246,31 +257,27 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
         }
     }
 
-
     /**
-     * Lets the block know when one of its neighbor changes. Doesn't know which neighbor changed (coordinates passed are
-     * their own) Args: x, y, z, neighbor blockID
+     * Lets the block know when one of its neighbor changes. Doesn't know which neighbor changed
+     * (coordinates passed are their own) Args: x, y, z, neighbor blockID
      */
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
-
         int metadata = world.getBlockMetadata(x, y, z);
         if (isUpperDoorBlock(metadata)) {
-            if (world.getBlock(x, y - 1, z) != this) {
-                world.setBlockToAir(x, y, z);
-            }
+            if (world.getBlock(x, y - 1, z) != this) { world.setBlockToAir(x, y, z); }
             if (!neighbor.isAir(world, x, y, z) && neighbor != this) {
                 this.onNeighborBlockChange(world, x, y - 1, z, neighbor);
             }
         } else {
             if (world.getBlock(x, y + 1, z) != this) {
                 world.setBlockToAir(x, y, z);
-                if (!world.isRemote) {
-                    this.dropBlockAsItem(world, x, y, z, metadata, 0);
-                }
+                if (!world.isRemote) { this.dropBlockAsItem(world, x, y, z, metadata, 0); }
             } else if (this.getLockStatus(world, x, y, z) <= 1) {
-                boolean powered = world.isBlockIndirectlyGettingPowered(x, y, z) || world.isBlockIndirectlyGettingPowered(x, y + 1, z);
-                if ((powered || !neighbor.isAir(world, x, y, z) && neighbor.canProvidePower()) && neighbor != this) {
+                boolean powered = world.isBlockIndirectlyGettingPowered(x, y, z)
+                               || world.isBlockIndirectlyGettingPowered(x, y + 1, z);
+                if ((powered || !neighbor.isAir(world, x, y, z) && neighbor.canProvidePower())
+                    && neighbor != this) {
                     this.func_150014_a(world, x, y, z, powered);
                 }
             }
@@ -278,11 +285,19 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
     }
 
     /**
-     * only called by clickMiddleMouseButton , and passed to inventory.setCurrentItem (along with isCreative)
+     * only called by clickMiddleMouseButton , and passed to inventory.setCurrentItem (along with
+     * isCreative)
      */
     @Override
     @SideOnly(Side.CLIENT)
-    public ItemStack getPickBlock(MovingObjectPosition target, World world, int x, int y, int z, EntityPlayer player) {
+    public ItemStack getPickBlock(
+        MovingObjectPosition target,
+        World                world,
+        int                  x,
+        int                  y,
+        int                  z,
+        EntityPlayer         player
+    ) {
         return new ItemStack(this.getDoorItem(), 1, 0);
     }
 
@@ -308,14 +323,12 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
     @Override
     public void enterDimDoor(World world, int x, int y, int z, Entity entity) {
         // FX entities dont exist on the server
-        if (world.isRemote) {
-            return;
-        }
+        if (world.isRemote) { return; }
 
         // Check that this is the top block of the door
         if (world.getBlock(x, y - 1, z) == this) {
-            int metadata = world.getBlockMetadata(x, y - 1, z);
-            boolean canUse = isDoorOpen(metadata);
+            int     metadata = world.getBlockMetadata(x, y - 1, z);
+            boolean canUse   = isDoorOpen(metadata);
             if (canUse && entity instanceof EntityPlayer) {
                 // Dont check for non-player entites
                 canUse = isEntityFacingDoor(metadata, (EntityLivingBase) entity);
@@ -323,7 +336,8 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
             if (canUse) {
                 // Teleport the entity through the link, if it exists
                 DimLink link = PocketManager.getLink(x, y, z, world.provider.dimensionId);
-                if (link != null && (link.linkType() != LinkType.PERSONAL || entity instanceof EntityPlayer)) {
+                if (link != null
+                    && (link.linkType() != LinkType.PERSONAL || entity instanceof EntityPlayer)) {
                     try {
                         DDTeleporter.traverseDimDoor(world, link, entity, this);
                     } catch (Exception e) {
@@ -341,13 +355,9 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
         }
     }
 
-    public boolean isUpperDoorBlock(int metadata) {
-        return (metadata & 8) != 0;
-    }
+    public boolean isUpperDoorBlock(int metadata) { return (metadata & 8) != 0; }
 
-    public boolean isDoorOpen(int metadata) {
-        return (metadata & 4) != 0;
-    }
+    public boolean isDoorOpen(int metadata) { return (metadata & 4) != 0; }
 
     /**
      * 0 if link is no lock;
@@ -361,17 +371,14 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
      * @return
      */
     public byte getLockStatus(World world, int x, int y, int z) {
-        byte status = 0;
-        DimLink link = getLink(world, x, y, z);
+        byte    status = 0;
+        DimLink link   = getLink(world, x, y, z);
         if (link != null && link.hasLock()) {
             status++;
-            if (link.getLockState()) {
-                status++;
-            }
+            if (link.getLockState()) { status++; }
         }
         return status;
     }
-
 
     public boolean checkCanOpen(World world, int x, int y, int z) {
         return this.checkCanOpen(world, x, y, z, null);
@@ -379,19 +386,13 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
 
     public boolean checkCanOpen(World world, int x, int y, int z, EntityPlayer player) {
         DimLink link = getLink(world, x, y, z);
-        if (link == null || player == null) {
-            return link == null;
-        }
-        if (!link.getLockState()) {
-            return true;
-        }
+        if (link == null || player == null) { return link == null; }
+        if (!link.getLockState()) { return true; }
 
         for (ItemStack item : player.inventory.mainInventory) {
             if (item != null) {
                 if (item.getItem() instanceof ItemDDKey) {
-                    if (link.tryToOpen(item)) {
-                        return true;
-                    }
+                    if (link.tryToOpen(item)) { return true; }
                 }
             }
         }
@@ -399,12 +400,12 @@ public abstract class BaseDimDoor extends BlockDoor implements IDimDoor, ITileEn
         return false;
     }
 
-
     protected static boolean isEntityFacingDoor(int metadata, EntityLivingBase entity) {
         // Although any entity has the proper fields for this check,
         // we should only apply it to living entities since things
         // like Minecarts might come in backwards.
-        int direction = MathHelper.floor_double((entity.rotationYaw + 90) * 4.0F / 360.0F + 0.5D) & 3;
+        int direction =
+            MathHelper.floor_double((entity.rotationYaw + 90) * 4.0F / 360.0F + 0.5D) & 3;
         return ((metadata & 3) == direction);
     }
 

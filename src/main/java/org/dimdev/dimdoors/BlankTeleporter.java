@@ -5,21 +5,19 @@ import net.minecraft.world.Teleporter;
 import net.minecraft.world.WorldServer;
 
 public class BlankTeleporter extends Teleporter {
-
-
-    public BlankTeleporter(WorldServer worldServer) {
-        super(worldServer);
-    }
-
+    public BlankTeleporter(WorldServer worldServer) { super(worldServer); }
 
     /**
      * Create a new portal near an entity.
      */
     @Override
-    public void placeInPortal(Entity par1Entity, double par2, double par4, double par6, float par8) {
-
-    }
-
+    public void placeInPortal(
+        Entity par1Entity,
+        double par2,
+        double par4,
+        double par6,
+        float  par8
+    ) {}
 
     public void setEntityPosition(Entity entity, double x, double y, double z) {
         entity.lastTickPosX = entity.prevPosX = entity.posX = x;
@@ -29,7 +27,5 @@ public class BlankTeleporter extends Teleporter {
     }
 
     @Override
-    public void removeStalePortalLocations(long par1) {
-
-    }
+    public void removeStalePortalLocations(long par1) {}
 }

@@ -1,34 +1,40 @@
 package org.dimdev.dimdoors;
 
-import org.dimdev.dimdoors.dungeon.pack.DungeonPack;
-import org.dimdev.dimdoors.dungeon.pack.DungeonType;
-import org.dimdev.dimdoors.helpers.DungeonHelper;
-
 import java.io.File;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
+import org.dimdev.dimdoors.dungeon.pack.DungeonPack;
+import org.dimdev.dimdoors.dungeon.pack.DungeonType;
+import org.dimdev.dimdoors.helpers.DungeonHelper;
 
 @Deprecated
 public class DungeonGenerator implements Serializable {
-    //This static field is hax so that I don't have to add an instance field to DungeonGenerator to support DungeonType.
-    //Otherwise it would have to be serializable and all sorts of problems would arise.
-    private static final HashMap<DungeonGenerator, DungeonType> dungeonTypes = new HashMap<DungeonGenerator, DungeonType>();
+    //This static field is hax so that I don't have to add an instance field to DungeonGenerator to
+    //support DungeonType. Otherwise it would have to be serializable and all sorts of problems
+    //would arise.
+    private static final HashMap<DungeonGenerator, DungeonType> dungeonTypes =
+        new HashMap<DungeonGenerator, DungeonType>();
 
-    public int weight;
-    public String schematicPath;
+    public int                weight;
+    public String             schematicPath;
     public ArrayList<HashMap> sideRifts = new ArrayList<HashMap>();
-    public LinkData exitLink;
-    public boolean isOpen;
+    public LinkData           exitLink;
+    public boolean            isOpen;
 
     public int sideDoorsSoFar = 0;
     public int exitDoorsSoFar = 0;
-    public int deadEndsSoFar = 0;
+    public int deadEndsSoFar  = 0;
 
-    public DungeonGenerator(int weight, String schematicPath, boolean isOpen, DungeonType dungeonType) {
-        this.weight = weight;
+    public DungeonGenerator(
+        int         weight,
+        String      schematicPath,
+        boolean     isOpen,
+        DungeonType dungeonType
+    ) {
+        this.weight        = weight;
         this.schematicPath = schematicPath;
-        this.isOpen = isOpen;
+        this.isOpen        = isOpen;
 
         dungeonTypes.put(this, dungeonType); //Hax...
     }
@@ -37,22 +43,17 @@ public class DungeonGenerator implements Serializable {
         DungeonType type = dungeonTypes.get(this);
         if (type == null) {
             //Infer the dungeon's type from its file name
-            //There is minimal risk of us applying this to untagged dungeons and this'll be phased out
-            //when we get the new save format.
+            //There is minimal risk of us applying this to untagged dungeons and this'll be phased
+            //out when we get the new save format.
             try {
-                File file = new File(schematicPath);
-                String typeName = file.getName().split("_")[0];
-                String packName = file.getParentFile().getName();
-                DungeonPack pack = DungeonHelper.instance().getDungeonPack(packName);
-                if (pack == null) {
-                    pack = DungeonHelper.instance().getDungeonPack("ruins");
-                }
+                File        file     = new File(schematicPath);
+                String      typeName = file.getName().split("_")[0];
+                String      packName = file.getParentFile().getName();
+                DungeonPack pack     = DungeonHelper.instance().getDungeonPack(packName);
+                if (pack == null) { pack = DungeonHelper.instance().getDungeonPack("ruins"); }
                 type = pack.getType(typeName);
-            } catch (Exception e) {
-            }
-            if (type == null) {
-                type = DungeonType.UNKNOWN_TYPE;
-            }
+            } catch (Exception e) {}
+            if (type == null) { type = DungeonType.UNKNOWN_TYPE; }
             dungeonTypes.put(this, type);
         }
         return type;
@@ -69,7 +70,9 @@ public class DungeonGenerator implements Serializable {
     }
 
     public boolean equals(DungeonGenerator other) {
-        return ((this.schematicPath != null && this.schematicPath.equals(other.schematicPath)) ||
-                (this.schematicPath == other.schematicPath));
+        return (
+            (this.schematicPath != null && this.schematicPath.equals(other.schematicPath))
+            || (this.schematicPath == other.schematicPath)
+        );
     }
 }

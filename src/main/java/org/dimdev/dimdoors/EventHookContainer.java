@@ -1,14 +1,5 @@
 package org.dimdev.dimdoors;
 
-import org.dimdev.dimdoors.config.DDProperties;
-import org.dimdev.dimdoors.config.DDWorldProperties;
-import org.dimdev.dimdoors.core.*;
-import org.dimdev.dimdoors.items.BaseItemDoor;
-import org.dimdev.dimdoors.items.ItemWarpDoor;
-import org.dimdev.dimdoors.ticking.RiftRegenerator;
-import org.dimdev.dimdoors.util.Point4D;
-import org.dimdev.dimdoors.world.LimboProvider;
-import org.dimdev.dimdoors.world.PocketProvider;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import net.minecraft.entity.Entity;
@@ -25,24 +16,31 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action;
 import net.minecraftforge.event.terraingen.InitMapGenEvent;
 import net.minecraftforge.event.world.ChunkEvent;
 import net.minecraftforge.event.world.WorldEvent;
+import org.dimdev.dimdoors.config.DDProperties;
+import org.dimdev.dimdoors.config.DDWorldProperties;
+import org.dimdev.dimdoors.core.*;
+import org.dimdev.dimdoors.items.BaseItemDoor;
+import org.dimdev.dimdoors.items.ItemWarpDoor;
+import org.dimdev.dimdoors.ticking.RiftRegenerator;
+import org.dimdev.dimdoors.util.Point4D;
+import org.dimdev.dimdoors.world.LimboProvider;
+import org.dimdev.dimdoors.world.PocketProvider;
 
 public class EventHookContainer {
     private static final int MAX_FOOD_LEVEL = 20;
 
     private final DDProperties properties;
-    private DDWorldProperties worldProperties;
-    private RiftRegenerator regenerator;
+    private DDWorldProperties  worldProperties;
+    private RiftRegenerator    regenerator;
 
-    public EventHookContainer(DDProperties properties) {
-        this.properties = properties;
-    }
+    public EventHookContainer(DDProperties properties) { this.properties = properties; }
 
     public void setSessionFields(DDWorldProperties worldProperties, RiftRegenerator regenerator) {
         // SenseiKiwi:
         // Why have a setter rather than accessing mod_pocketDim directly?
         // I want to make this dependency explicit in our code.
         this.worldProperties = worldProperties;
-        this.regenerator = regenerator;
+        this.regenerator     = regenerator;
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -61,28 +59,35 @@ public class EventHookContainer {
     @SubscribeEvent
     public void onPlayerEvent(PlayerInteractEvent event) {
         // Handle all door placement here
-        if (event.action == Action.LEFT_CLICK_BLOCK) {
-            return;
-        }
-        World world = event.entity.worldObj;
+        if (event.action == Action.LEFT_CLICK_BLOCK) { return; }
+        World     world = event.entity.worldObj;
         ItemStack stack = event.entityPlayer.inventory.getCurrentItem();
         if (stack != null) {
             if (stack.getItem() instanceof ItemWarpDoor) {
                 NewDimData data = PocketManager.getDimensionData(world);
 
                 if (data.type() == DimensionType.PERSONAL) {
-                    DimDoors.sendChat(event.entityPlayer, ("Something prevents the Warp Door from tunneling out here"));
+                    DimDoors.sendChat(
+                        event.entityPlayer,
+                        ("Something prevents the Warp Door from tunneling out here")
+                    );
                     event.setCanceled(true);
                     return;
                 }
             }
-            if (BaseItemDoor.tryToPlaceDoor(stack, event.entityPlayer, world,
-                    event.x, event.y, event.z, event.face)) {
+            if (BaseItemDoor.tryToPlaceDoor(
+                    stack,
+                    event.entityPlayer,
+                    world,
+                    event.x,
+                    event.y,
+                    event.z,
+                    event.face
+                )) {
                 // Cancel the event so that we don't get two doors from vanilla doors
                 event.setCanceled(true);
             }
         }
-
     }
 
     @SubscribeEvent
@@ -91,14 +96,14 @@ public class EventHookContainer {
         // fires before we can use DimensionManager and onServerStarting fires
         // after the game tries to generate terrain. If a gateway tries to
         // generate before PocketManager has initialized, we get a crash.
-        if (!event.world.isRemote && !PocketManager.isLoaded()) {
-            PocketManager.load();
-        }
+        if (!event.world.isRemote && !PocketManager.isLoaded()) { PocketManager.load(); }
     }
 
     @SubscribeEvent
     public void onPlayerFall(LivingFallEvent event) {
-        event.setCanceled(event.entity.worldObj.provider.dimensionId == properties.LimboDimensionID);
+        event.setCanceled(
+            event.entity.worldObj.provider.dimensionId == properties.LimboDimensionID
+        );
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -110,18 +115,22 @@ public class EventHookContainer {
 
         Entity entity = event.entity;
 
-        if (properties.LimboEnabled && properties.LimboReturnsInventoryEnabled &&
-                entity instanceof EntityPlayer && isValidSourceForLimbo(entity.worldObj.provider)) {
+        if (properties.LimboEnabled && properties.LimboReturnsInventoryEnabled
+            && entity instanceof EntityPlayer && isValidSourceForLimbo(entity.worldObj.provider)) {
             if (entity.worldObj.provider instanceof PocketProvider) {
                 EntityPlayer player = (EntityPlayer) entity;
                 DimDoors.deathTracker.addUsername(player.getGameProfile().getName());
                 revivePlayerInLimbo(player);
                 event.setCanceled(true);
                 return false;
-            } else if (entity.worldObj.provider instanceof LimboProvider && event.source == DamageSource.outOfWorld) {
+            } else if (entity.worldObj.provider instanceof LimboProvider
+                       && event.source == DamageSource.outOfWorld) {
                 EntityPlayer player = (EntityPlayer) entity;
                 revivePlayerInLimbo(player);
-                DimDoors.sendChat(player, "Search for the dark red pools which accumulate in the lower reaches of Limbo");
+                DimDoors.sendChat(
+                    player,
+                    "Search for the dark red pools which accumulate in the lower reaches of Limbo"
+                );
                 event.setCanceled(true);
                 return false;
             }
@@ -159,8 +168,9 @@ public class EventHookContainer {
         // Universal Limbo is enabled and the source dimension is not Limbo, or
         // if the source dimension is a pocket dimension.
 
-        return (worldProperties.UniversalLimboEnabled && provider.dimensionId != properties.LimboDimensionID) ||
-                (provider instanceof PocketProvider);
+        return (worldProperties.UniversalLimboEnabled
+                && provider.dimensionId != properties.LimboDimensionID)
+     || (provider instanceof PocketProvider);
     }
 
     private void revivePlayerInLimbo(EntityPlayer player) {

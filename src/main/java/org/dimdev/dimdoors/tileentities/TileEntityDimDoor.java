@@ -1,21 +1,19 @@
 package org.dimdev.dimdoors.tileentities;
 
-import org.dimdev.dimdoors.core.PocketManager;
-import org.dimdev.dimdoors.DimDoors;
-import org.dimdev.dimdoors.watcher.ClientLinkData;
+import java.util.Random;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
-
-import java.util.Random;
-
+import org.dimdev.dimdoors.DimDoors;
+import org.dimdev.dimdoors.core.PocketManager;
+import org.dimdev.dimdoors.watcher.ClientLinkData;
 
 public class TileEntityDimDoor extends DDTileEntityBase {
     public boolean openOrClosed;
-    public int orientation;
+    public int     orientation;
     public boolean hasExit;
-    public byte lockStatus;
+    public byte    lockStatus;
     public boolean isDungeonChainLink;
     public boolean hasGennedPair = false;
 
@@ -29,7 +27,8 @@ public class TileEntityDimDoor extends DDTileEntityBase {
         NBTTagCompound tag = new NBTTagCompound();
         writeToNBT(tag);
         if (PocketManager.getLink(xCoord, yCoord, zCoord, worldObj) != null) {
-            ClientLinkData linkData = new ClientLinkData(PocketManager.getLink(xCoord, yCoord, zCoord, worldObj));
+            ClientLinkData linkData =
+                new ClientLinkData(PocketManager.getLink(xCoord, yCoord, zCoord, worldObj));
             NBTTagCompound link = new NBTTagCompound();
             linkData.writeToNBT(link);
             tag.setTag("Link", link);
@@ -53,15 +52,13 @@ public class TileEntityDimDoor extends DDTileEntityBase {
         super.readFromNBT(nbt);
 
         try {
-            this.openOrClosed = nbt.getBoolean("openOrClosed");
-            this.orientation = nbt.getInteger("orientation");
-            this.hasExit = nbt.getBoolean("hasExit");
+            this.openOrClosed       = nbt.getBoolean("openOrClosed");
+            this.orientation        = nbt.getInteger("orientation");
+            this.hasExit            = nbt.getBoolean("hasExit");
             this.isDungeonChainLink = nbt.getBoolean("isDungeonChainLink");
-            this.hasGennedPair = nbt.getBoolean("hasGennedPair");
+            this.hasGennedPair      = nbt.getBoolean("hasGennedPair");
         } catch (Exception e) // ???
-        {
-
-        }
+        {}
     }
 
     @Override
@@ -77,7 +74,7 @@ public class TileEntityDimDoor extends DDTileEntityBase {
 
     @Override
     public float[] getRenderColor(Random rand) {
-        float[] rgbaColor = {1, 1, 1, 1};
+        float[] rgbaColor = { 1, 1, 1, 1 };
         if (this.worldObj.provider.dimensionId == DimDoors.NETHER_DIMENSION_ID) {
             rgbaColor[0] = rand.nextFloat() * 0.5F + 0.4F;
             rgbaColor[1] = rand.nextFloat() * 0.05F;

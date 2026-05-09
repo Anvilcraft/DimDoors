@@ -1,25 +1,24 @@
 package org.dimdev.dimdoors.experimental;
 
-import org.dimdev.dimdoors.Point3D;
-import net.minecraft.util.MathHelper;
-
-import java.util.LinkedList;
 import java.util.*;
+import java.util.LinkedList;
+import net.minecraft.util.MathHelper;
+import org.dimdev.dimdoors.Point3D;
 
 public class MazeDesigner {
-    private static final int MAZE_WIDTH = 34;
+    private static final int MAZE_WIDTH  = 34;
     private static final int MAZE_LENGTH = 34;
     private static final int MAZE_HEIGHT = 20;
-    private static final int MIN_HEIGHT = 4;
-    private static final int MIN_SIDE = 3;
+    private static final int MIN_HEIGHT  = 4;
+    private static final int MIN_SIDE    = 3;
     private static final int SPLIT_COUNT = 9;
 
-    private MazeDesigner() {
-    }
+    private MazeDesigner() {}
 
     public static MazeDesign generate(Random random) {
         // Construct a random binary space partitioning of our maze volume
-        PartitionNode root = partitionRooms(MAZE_WIDTH, MAZE_HEIGHT, MAZE_LENGTH, SPLIT_COUNT, random);
+        PartitionNode root =
+            partitionRooms(MAZE_WIDTH, MAZE_HEIGHT, MAZE_LENGTH, SPLIT_COUNT, random);
 
         // List all the leaf nodes of the partition tree, which denote individual rooms
         ArrayList<PartitionNode> partitions = new ArrayList<PartitionNode>(1 << SPLIT_COUNT);
@@ -41,7 +40,10 @@ public class MazeDesigner {
         return new MazeDesign(root, rooms, cores);
     }
 
-    private static void listRoomPartitions(PartitionNode node, ArrayList<PartitionNode> partitions) {
+    private static void listRoomPartitions(
+        PartitionNode            node,
+        ArrayList<PartitionNode> partitions
+    ) {
         if (node.isLeaf()) {
             partitions.add(node);
         } else {
@@ -63,7 +65,13 @@ public class MazeDesigner {
         }
     }
 
-    private static PartitionNode partitionRooms(int width, int height, int length, int maxLevels, Random random) {
+    private static PartitionNode partitionRooms(
+        int    width,
+        int    height,
+        int    length,
+        int    maxLevels,
+        Random random
+    ) {
         PartitionNode root = new PartitionNode(width, height, length);
         splitByRandomX(root, maxLevels, random);
         return root;
@@ -71,8 +79,11 @@ public class MazeDesigner {
 
     private static void splitByRandomX(PartitionNode node, int levels, Random random) {
         if (node.width() >= 2 * MIN_SIDE) {
-            node.splitByX(MathHelper.getRandomIntegerInRange(random,
-                    node.minCorner().getX() + MIN_SIDE, node.maxCorner().getX() - MIN_SIDE + 1));
+            node.splitByX(MathHelper.getRandomIntegerInRange(
+                random,
+                node.minCorner().getX() + MIN_SIDE,
+                node.maxCorner().getX() - MIN_SIDE + 1
+            ));
 
             if (levels > 1) {
                 splitByRandomZ(node.leftChild(), levels - 1, random);
@@ -85,8 +96,11 @@ public class MazeDesigner {
 
     private static void splitByRandomZ(PartitionNode node, int levels, Random random) {
         if (node.length() >= 2 * MIN_SIDE) {
-            node.splitByZ(MathHelper.getRandomIntegerInRange(random,
-                    node.minCorner().getZ() + MIN_SIDE, node.maxCorner().getZ() - MIN_SIDE + 1));
+            node.splitByZ(MathHelper.getRandomIntegerInRange(
+                random,
+                node.minCorner().getZ() + MIN_SIDE,
+                node.maxCorner().getZ() - MIN_SIDE + 1
+            ));
 
             if (levels > 1) {
                 splitByRandomY(node.leftChild(), levels - 1, random);
@@ -99,8 +113,11 @@ public class MazeDesigner {
 
     private static void splitByRandomY(PartitionNode node, int levels, Random random) {
         if (node.height() >= 2 * MIN_HEIGHT) {
-            node.splitByY(MathHelper.getRandomIntegerInRange(random,
-                    node.minCorner().getY() + MIN_HEIGHT, node.maxCorner().getY() - MIN_HEIGHT + 1));
+            node.splitByY(MathHelper.getRandomIntegerInRange(
+                random,
+                node.minCorner().getY() + MIN_HEIGHT,
+                node.maxCorner().getY() - MIN_HEIGHT + 1
+            ));
 
             if (levels > 1) {
                 splitByRandomX(node.leftChild(), levels - 1, random);
@@ -111,9 +128,17 @@ public class MazeDesigner {
         }
     }
 
-    private static DirectedGraph<PartitionNode, DoorwayData> createRoomGraph(PartitionNode root, ArrayList<PartitionNode> partitions, Random random) {
-        DirectedGraph<PartitionNode, DoorwayData> roomGraph = new DirectedGraph<PartitionNode, DoorwayData>();
-        HashMap<PartitionNode, IGraphNode<PartitionNode, DoorwayData>> roomsToGraph = new HashMap<PartitionNode, IGraphNode<PartitionNode, DoorwayData>>(2 * partitions.size());
+    private static DirectedGraph<PartitionNode, DoorwayData> createRoomGraph(
+        PartitionNode            root,
+        ArrayList<PartitionNode> partitions,
+        Random                   random
+    ) {
+        DirectedGraph<PartitionNode, DoorwayData> roomGraph =
+            new DirectedGraph<PartitionNode, DoorwayData>();
+        HashMap<PartitionNode, IGraphNode<PartitionNode, DoorwayData>> roomsToGraph =
+            new HashMap<PartitionNode, IGraphNode<PartitionNode, DoorwayData>>(
+                2 * partitions.size()
+            );
 
         // Shuffle the list of rooms so that they're not listed in any ordered way in the room graph
         // This is the only convenient way of randomizing the maze sections generated later
@@ -134,9 +159,12 @@ public class MazeDesigner {
         return roomGraph;
     }
 
-    private static void findDoorways(IGraphNode<PartitionNode, DoorwayData> roomNode, PartitionNode root,
-                                     HashMap<PartitionNode, IGraphNode<PartitionNode, DoorwayData>> roomsToGraph,
-                                     DirectedGraph<PartitionNode, DoorwayData> roomGraph) {
+    private static void findDoorways(
+        IGraphNode<PartitionNode, DoorwayData>                         roomNode,
+        PartitionNode                                                  root,
+        HashMap<PartitionNode, IGraphNode<PartitionNode, DoorwayData>> roomsToGraph,
+        DirectedGraph<PartitionNode, DoorwayData>                      roomGraph
+    ) {
         // This function finds rooms adjacent to a specified room that could be connected
         // to it through a doorway. Edges are added to the room graph to denote rooms that
         // could be connected. The areas of their common bounds that could be carved
@@ -152,21 +180,21 @@ public class MazeDesigner {
         // of passages such that the whole set of rooms is a connected graph - in other words,
         // there will always be a way to walk from any room to any other room.
 
-        boolean[][] detected;
+        boolean[][]   detected;
         PartitionNode adjacent;
 
-        int a, b, c;
-        int p, q, r;
-        int minXI, minYI, minZI;
-        int maxXI, maxYI, maxZI;
-        Point3D otherMin;
-        Point3D otherMax;
-        DoorwayData doorway;
+        int                                    a, b, c;
+        int                                    p, q, r;
+        int                                    minXI, minYI, minZI;
+        int                                    maxXI, maxYI, maxZI;
+        Point3D                                otherMin;
+        Point3D                                otherMax;
+        DoorwayData                            doorway;
         IGraphNode<PartitionNode, DoorwayData> adjacentNode;
 
-        PartitionNode room = roomNode.data();
-        Point3D minCorner = room.minCorner();
-        Point3D maxCorner = room.maxCorner();
+        PartitionNode room      = roomNode.data();
+        Point3D       minCorner = room.minCorner();
+        Point3D       maxCorner = room.maxCorner();
 
         int minX = minCorner.getX();
         int minY = minCorner.getY();
@@ -176,7 +204,7 @@ public class MazeDesigner {
         int maxY = maxCorner.getY();
         int maxZ = maxCorner.getZ();
 
-        int width = room.width();
+        int width  = room.width();
         int height = room.height();
         int length = room.length();
 
@@ -191,10 +219,10 @@ public class MazeDesigner {
                             // Compute the dimensions available for a doorway
                             otherMin = adjacent.minCorner();
                             otherMax = adjacent.maxCorner();
-                            minXI = Math.max(minX, otherMin.getX());
-                            maxXI = Math.min(maxX, otherMax.getX());
-                            minYI = Math.max(minY, otherMin.getY());
-                            maxYI = Math.min(maxY, otherMax.getY());
+                            minXI    = Math.max(minX, otherMin.getX());
+                            maxXI    = Math.min(maxX, otherMax.getX());
+                            minYI    = Math.max(minY, otherMin.getY());
+                            maxYI    = Math.min(maxY, otherMax.getY());
 
                             for (p = 0; p <= maxXI - minXI; p++) {
                                 for (q = 0; q <= maxYI - minYI; q++) {
@@ -205,7 +233,7 @@ public class MazeDesigner {
                             if (maxXI - minXI + 1 >= MIN_SIDE && maxYI - minYI + 1 >= MIN_HEIGHT) {
                                 otherMin = new Point3D(minXI, minYI, maxZ);
                                 otherMax = new Point3D(maxXI, maxYI, maxZ + 1);
-                                doorway = new DoorwayData(otherMin, otherMax, DoorwayData.Z_AXIS);
+                                doorway  = new DoorwayData(otherMin, otherMax, DoorwayData.Z_AXIS);
                                 adjacentNode = roomsToGraph.get(adjacent);
                                 roomGraph.addEdge(roomNode, adjacentNode, doorway);
                             }
@@ -216,7 +244,6 @@ public class MazeDesigner {
                 }
             }
         }
-
 
         if (maxX < root.maxCorner().getX()) {
             // Check for adjacent rooms along the YZ plane
@@ -229,10 +256,10 @@ public class MazeDesigner {
                             // Compute the dimensions available for a doorway
                             otherMin = adjacent.minCorner();
                             otherMax = adjacent.maxCorner();
-                            minYI = Math.max(minY, otherMin.getY());
-                            maxYI = Math.min(maxY, otherMax.getY());
-                            minZI = Math.max(minZ, otherMin.getZ());
-                            maxZI = Math.min(maxZ, otherMax.getZ());
+                            minYI    = Math.max(minY, otherMin.getY());
+                            maxYI    = Math.min(maxY, otherMax.getY());
+                            minZI    = Math.max(minZ, otherMin.getZ());
+                            maxZI    = Math.min(maxZ, otherMax.getZ());
 
                             for (q = 0; q <= maxYI - minYI; q++) {
                                 for (r = 0; r <= maxZI - minZI; r++) {
@@ -243,7 +270,7 @@ public class MazeDesigner {
                             if (maxYI - minYI + 1 >= MIN_HEIGHT && maxZI - minZI + 1 >= MIN_SIDE) {
                                 otherMin = new Point3D(maxX, minYI, minZI);
                                 otherMax = new Point3D(maxX + 1, maxYI, maxZI);
-                                doorway = new DoorwayData(otherMin, otherMax, DoorwayData.X_AXIS);
+                                doorway  = new DoorwayData(otherMin, otherMax, DoorwayData.X_AXIS);
                                 adjacentNode = roomsToGraph.get(adjacent);
                                 roomGraph.addEdge(roomNode, adjacentNode, doorway);
                             }
@@ -254,7 +281,6 @@ public class MazeDesigner {
                 }
             }
         }
-
 
         if (maxY < root.maxCorner().getY()) {
             // Check for adjacent rooms along the XZ plane
@@ -267,10 +293,10 @@ public class MazeDesigner {
                             // Compute the dimensions available for a doorway
                             otherMin = adjacent.minCorner();
                             otherMax = adjacent.maxCorner();
-                            minXI = Math.max(minX, otherMin.getX());
-                            maxXI = Math.min(maxX, otherMax.getX());
-                            minZI = Math.max(minZ, otherMin.getZ());
-                            maxZI = Math.min(maxZ, otherMax.getZ());
+                            minXI    = Math.max(minX, otherMin.getX());
+                            maxXI    = Math.min(maxX, otherMax.getX());
+                            minZI    = Math.max(minZ, otherMin.getZ());
+                            maxZI    = Math.min(maxZ, otherMax.getZ());
 
                             for (p = 0; p <= maxXI - minXI; p++) {
                                 for (r = 0; r <= maxZI - minZI; r++) {
@@ -281,7 +307,7 @@ public class MazeDesigner {
                             if (maxXI - minXI + 1 >= MIN_SIDE && maxZI - minZI + 1 >= MIN_SIDE) {
                                 otherMin = new Point3D(minXI, maxY, minZI);
                                 otherMax = new Point3D(maxXI, maxY + 1, maxZI);
-                                doorway = new DoorwayData(otherMin, otherMax, DoorwayData.Y_AXIS);
+                                doorway  = new DoorwayData(otherMin, otherMax, DoorwayData.Y_AXIS);
                                 adjacentNode = roomsToGraph.get(adjacent);
                                 roomGraph.addEdge(roomNode, adjacentNode, doorway);
                             }
@@ -296,24 +322,32 @@ public class MazeDesigner {
         //Done!
     }
 
-    private static ArrayList<IGraphNode<PartitionNode, DoorwayData>> createMazeSections(DirectedGraph<PartitionNode, DoorwayData> roomGraph, Random random) {
+    private static ArrayList<IGraphNode<PartitionNode, DoorwayData>> createMazeSections(
+        DirectedGraph<PartitionNode, DoorwayData> roomGraph,
+        Random                                    random
+    ) {
         // The randomness of the sections generated here hinges on
         // the nodes in the graph being in a random order. We assume
         // that was handled in a previous step!
 
-        final int MAX_DISTANCE = 2;
+        final int MAX_DISTANCE      = 2;
         final int MIN_SECTION_ROOMS = 5;
 
-        int distance;
+        int                                    distance;
         IGraphNode<PartitionNode, DoorwayData> current;
         IGraphNode<PartitionNode, DoorwayData> neighbor;
 
-        ArrayList<IGraphNode<PartitionNode, DoorwayData>> cores = new ArrayList<IGraphNode<PartitionNode, DoorwayData>>();
-        ArrayList<IGraphNode<PartitionNode, DoorwayData>> removals = new ArrayList<IGraphNode<PartitionNode, DoorwayData>>();
-        ArrayList<IGraphNode<PartitionNode, DoorwayData>> section = new ArrayList<IGraphNode<PartitionNode, DoorwayData>>();
+        ArrayList<IGraphNode<PartitionNode, DoorwayData>> cores =
+            new ArrayList<IGraphNode<PartitionNode, DoorwayData>>();
+        ArrayList<IGraphNode<PartitionNode, DoorwayData>> removals =
+            new ArrayList<IGraphNode<PartitionNode, DoorwayData>>();
+        ArrayList<IGraphNode<PartitionNode, DoorwayData>> section =
+            new ArrayList<IGraphNode<PartitionNode, DoorwayData>>();
 
-        Queue<IGraphNode<PartitionNode, DoorwayData>> ordering = new LinkedList<IGraphNode<PartitionNode, DoorwayData>>();
-        HashMap<IGraphNode<PartitionNode, DoorwayData>, Integer> distances = new HashMap<IGraphNode<PartitionNode, DoorwayData>, Integer>();
+        Queue<IGraphNode<PartitionNode, DoorwayData>> ordering =
+            new LinkedList<IGraphNode<PartitionNode, DoorwayData>>();
+        HashMap<IGraphNode<PartitionNode, DoorwayData>, Integer> distances =
+            new HashMap<IGraphNode<PartitionNode, DoorwayData>, Integer>();
 
         // Repeatedly generate sections until all nodes have been visited
         for (IGraphNode<PartitionNode, DoorwayData> node : roomGraph.nodes()) {
@@ -326,7 +360,7 @@ public class MazeDesigner {
                 section.clear();
 
                 while (!ordering.isEmpty()) {
-                    current = ordering.remove();
+                    current  = ordering.remove();
                     distance = distances.get(current) + 1;
 
                     if (distance <= MAX_DISTANCE + 1) {
@@ -358,9 +392,7 @@ public class MazeDesigner {
                 // Those are precisely the nodes that remain in the queue
                 // We can't remove them immediately because that could break
                 // the iterator for the graph.
-                while (!ordering.isEmpty()) {
-                    removals.add(ordering.remove());
-                }
+                while (!ordering.isEmpty()) { removals.add(ordering.remove()); }
 
                 // Check if this section contains enough rooms
                 if (section.size() >= MIN_SECTION_ROOMS) {
@@ -380,8 +412,11 @@ public class MazeDesigner {
         return cores;
     }
 
-    private static void pruneDoorways(IGraphNode<PartitionNode, DoorwayData> core,
-                                      DirectedGraph<PartitionNode, DoorwayData> rooms, Random random) {
+    private static void pruneDoorways(
+        IGraphNode<PartitionNode, DoorwayData>    core,
+        DirectedGraph<PartitionNode, DoorwayData> rooms,
+        Random                                    random
+    ) {
         // We receive a node for one of the rooms in a section of the maze
         // and we need to remove as many floor doorways as possible while
         // still allowing any room to be reachable from any other room.
@@ -401,9 +436,12 @@ public class MazeDesigner {
         IGraphNode<PartitionNode, DoorwayData> current;
         IGraphNode<PartitionNode, DoorwayData> neighbor;
 
-        Stack<IGraphNode<PartitionNode, DoorwayData>> ordering = new Stack<IGraphNode<PartitionNode, DoorwayData>>();
-        ArrayList<IGraphNode<PartitionNode, DoorwayData>> subgraph = new ArrayList<IGraphNode<PartitionNode, DoorwayData>>(64);
-        DisjointSet<IGraphNode<PartitionNode, DoorwayData>> components = new DisjointSet<IGraphNode<PartitionNode, DoorwayData>>(128);
+        Stack<IGraphNode<PartitionNode, DoorwayData>> ordering =
+            new Stack<IGraphNode<PartitionNode, DoorwayData>>();
+        ArrayList<IGraphNode<PartitionNode, DoorwayData>> subgraph =
+            new ArrayList<IGraphNode<PartitionNode, DoorwayData>>(64);
+        DisjointSet<IGraphNode<PartitionNode, DoorwayData>> components =
+            new DisjointSet<IGraphNode<PartitionNode, DoorwayData>>(128);
 
         ordering.add(core);
         components.makeSet(core);
@@ -413,15 +451,11 @@ public class MazeDesigner {
 
             for (IEdge<PartitionNode, DoorwayData> edge : current.inbound()) {
                 neighbor = edge.head();
-                if (components.makeSet(neighbor)) {
-                    ordering.add(neighbor);
-                }
+                if (components.makeSet(neighbor)) { ordering.add(neighbor); }
             }
             for (IEdge<PartitionNode, DoorwayData> edge : current.outbound()) {
                 neighbor = edge.tail();
-                if (components.makeSet(neighbor)) {
-                    ordering.add(neighbor);
-                }
+                if (components.makeSet(neighbor)) { ordering.add(neighbor); }
             }
         }
 
@@ -429,7 +463,7 @@ public class MazeDesigner {
         // We only have to look at outbound edges since inbound edges mirror them
         // Also list any Y_AXIS doorways we come across
         ArrayList<IEdge<PartitionNode, DoorwayData>> targets =
-                new ArrayList<IEdge<PartitionNode, DoorwayData>>();
+            new ArrayList<IEdge<PartitionNode, DoorwayData>>();
 
         for (IGraphNode<PartitionNode, DoorwayData> room : subgraph) {
             for (IEdge<PartitionNode, DoorwayData> passage : room.outbound()) {
@@ -456,9 +490,7 @@ public class MazeDesigner {
         components.clear();
         targets.clear();
 
-        for (IGraphNode<PartitionNode, DoorwayData> room : subgraph) {
-            components.makeSet(room);
-        }
+        for (IGraphNode<PartitionNode, DoorwayData> room : subgraph) { components.makeSet(room); }
         for (IGraphNode<PartitionNode, DoorwayData> room : subgraph) {
             for (IEdge<PartitionNode, DoorwayData> passage : room.outbound()) {
                 if (passage.data().axis() == DoorwayData.Y_AXIS) {
@@ -475,5 +507,4 @@ public class MazeDesigner {
             }
         }
     }
-
 }

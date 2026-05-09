@@ -7,36 +7,44 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
 public class WorldCopyOperation extends WorldOperation {
-    private int originX;
-    private int originY;
-    private int originZ;
-    private int index;
-    private Block[] blocks;
-    private byte[] metadata;
+    private int        originX;
+    private int        originY;
+    private int        originZ;
+    private int        index;
+    private Block[]    blocks;
+    private byte[]     metadata;
     private NBTTagList tileEntities;
 
     public WorldCopyOperation() {
         super("WorldCopyOperation");
-        blocks = null;
-        metadata = null;
+        blocks       = null;
+        metadata     = null;
         tileEntities = null;
     }
 
     @Override
-    protected boolean initialize(World world, int x, int y, int z, int width, int height, int length) {
-        index = 0;
-        originX = x;
-        originY = y;
-        originZ = z;
-        blocks = new Block[width * height * length];
-        metadata = new byte[width * height * length];
+    protected boolean initialize(
+        World world,
+        int   x,
+        int   y,
+        int   z,
+        int   width,
+        int   height,
+        int   length
+    ) {
+        index        = 0;
+        originX      = x;
+        originY      = y;
+        originZ      = z;
+        blocks       = new Block[width * height * length];
+        metadata     = new byte[width * height * length];
         tileEntities = new NBTTagList();
         return true;
     }
 
     @Override
     protected boolean applyToBlock(World world, int x, int y, int z) {
-        blocks[index] = world.getBlock(x, y, z);
+        blocks[index]   = world.getBlock(x, y, z);
         metadata[index] = (byte) world.getBlockMetadata(x, y, z);
 
         TileEntity tileEntity = world.getTileEntity(x, y, z);
@@ -55,15 +63,9 @@ public class WorldCopyOperation extends WorldOperation {
         return true;
     }
 
-    public Block[] getBlocks() {
-        return blocks;
-    }
+    public Block[] getBlocks() { return blocks; }
 
-    public byte[] getMetadata() {
-        return metadata;
-    }
+    public byte[] getMetadata() { return metadata; }
 
-    public NBTTagList getTileEntities() {
-        return tileEntities;
-    }
+    public NBTTagList getTileEntities() { return tileEntities; }
 }

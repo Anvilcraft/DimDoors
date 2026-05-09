@@ -1,8 +1,5 @@
 package org.dimdev.dimdoors.blocks;
 
-import org.dimdev.dimdoors.config.DDProperties;
-import org.dimdev.dimdoors.core.*;
-import org.dimdev.dimdoors.DimDoors;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -10,6 +7,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
+import org.dimdev.dimdoors.DimDoors;
+import org.dimdev.dimdoors.config.DDProperties;
+import org.dimdev.dimdoors.core.*;
 
 public class TransientDoor extends BaseDimDoor {
     public TransientDoor(Material material, DDProperties properties) {
@@ -19,14 +19,12 @@ public class TransientDoor extends BaseDimDoor {
     @Override
     public void enterDimDoor(World world, int x, int y, int z, Entity entity) {
         // We need to ignore particle entities
-        if (world.isRemote) {
-            return;
-        }
+        if (world.isRemote) { return; }
 
         // Check that this is the top block of the door
         if (world.getBlock(x, y - 1, z) == this) {
-            boolean canUse = true;
-            int metadata = world.getBlockMetadata(x, y - 1, z);
+            boolean canUse   = true;
+            int     metadata = world.getBlockMetadata(x, y - 1, z);
             if (canUse && entity instanceof EntityPlayer) {
                 // Don't check for non-living entities since it might not work right
                 canUse = BaseDimDoor.isEntityFacingDoor(metadata, (EntityLivingBase) entity);
@@ -53,9 +51,10 @@ public class TransientDoor extends BaseDimDoor {
     public void placeLink(World world, int x, int y, int z) {
         if (!world.isRemote && world.getBlock(x, y - 1, z) == this) {
             NewDimData dimension = PocketManager.createDimensionData(world);
-            DimLink link = dimension.getLink(x, y, z);
+            DimLink    link      = dimension.getLink(x, y, z);
             if (link == null && dimension.isPocketDimension()) {
-                dimension.createLink(x, y, z, LinkType.SAFE_EXIT, world.getBlockMetadata(x, y - 1, z));
+                dimension
+                    .createLink(x, y, z, LinkType.SAFE_EXIT, world.getBlockMetadata(x, y - 1, z));
             }
         }
     }
@@ -71,7 +70,12 @@ public class TransientDoor extends BaseDimDoor {
     }
 
     @Override
-    public AxisAlignedBB getCollisionBoundingBoxFromPool(World par1World, int par2, int par3, int par4) {
+    public AxisAlignedBB getCollisionBoundingBoxFromPool(
+        World par1World,
+        int   par2,
+        int   par3,
+        int   par4
+    ) {
         return null;
     }
 
@@ -79,5 +83,4 @@ public class TransientDoor extends BaseDimDoor {
     public int getRenderType() {
         return 8;
     }
-
 }

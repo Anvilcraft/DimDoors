@@ -1,19 +1,24 @@
 package org.dimdev.dimdoors.client;
 
-import org.dimdev.dimdoors.tileentities.TileEntityRift;
+import static org.lwjgl.opengl.GL11.*;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
+import org.dimdev.dimdoors.tileentities.TileEntityRift;
 import org.lwjgl.opengl.GL11;
-
-import static org.lwjgl.opengl.GL11.*;
 
 @SideOnly(Side.CLIENT)
 public class RenderRift extends TileEntitySpecialRenderer {
-
     @Override
-    public void renderTileEntityAt(TileEntity te, double xWorld, double yWorld, double zWorld, float f) {
+    public void renderTileEntityAt(
+        TileEntity te,
+        double     xWorld,
+        double     yWorld,
+        double     zWorld,
+        float      f
+    ) {
         // prepare fb for drawing
         GL11.glPushMatrix();
 

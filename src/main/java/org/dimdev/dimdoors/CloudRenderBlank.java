@@ -9,7 +9,5 @@ import net.minecraftforge.client.IRenderHandler;
 public class CloudRenderBlank extends IRenderHandler {
     @Override
     @SideOnly(Side.CLIENT)
-    public void render(float partialTicks, WorldClient world, Minecraft mc) {
-
-    }
+    public void render(float partialTicks, WorldClient world, Minecraft mc) {}
 }

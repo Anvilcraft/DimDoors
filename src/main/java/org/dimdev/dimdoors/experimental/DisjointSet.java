@@ -6,13 +6,13 @@ public class DisjointSet<T> {
     // This class implements a disjoint set data structure that associates objects with sets.
 
     private static class SetNode<P> {
-        private int rank;
+        private int        rank;
         private SetNode<P> parent;
-        private final P data;
+        private final P    data;
 
         public SetNode(P data) {
-            this.data = data;
-            this.rank = 0;
+            this.data   = data;
+            this.rank   = 0;
             this.parent = null;
         }
     }
@@ -34,9 +34,7 @@ public class DisjointSet<T> {
 
     private SetNode<T> findRootNode(T element) {
         SetNode<T> node = mapping.get(element);
-        if (node == null) {
-            return null;
-        }
+        if (node == null) { return null; }
         if (node.parent != null) {
             node.parent = findRootNode(node.parent);
             return node.parent;
@@ -55,13 +53,10 @@ public class DisjointSet<T> {
     }
 
     public boolean mergeSets(T first, T second) {
-        SetNode<T> firstRoot = findRootNode(first);
+        SetNode<T> firstRoot  = findRootNode(first);
         SetNode<T> secondRoot = findRootNode(second);
 
-        if (firstRoot == null || secondRoot == null ||
-                firstRoot == secondRoot) {
-            return false;
-        }
+        if (firstRoot == null || secondRoot == null || firstRoot == secondRoot) { return false; }
 
         if (firstRoot.rank < secondRoot.rank) {
             firstRoot.parent = secondRoot;
@@ -85,7 +80,7 @@ public class DisjointSet<T> {
     }
 
     public boolean haveSameSet(T first, T second) {
-        SetNode<T> firstRoot = findRootNode(first);
+        SetNode<T> firstRoot  = findRootNode(first);
         SetNode<T> secondRoot = findRootNode(second);
 
         if (firstRoot == null || secondRoot == null) {
@@ -95,7 +90,5 @@ public class DisjointSet<T> {
         }
     }
 
-    public void clear() {
-        mapping.clear();
-    }
+    public void clear() { mapping.clear(); }
 }

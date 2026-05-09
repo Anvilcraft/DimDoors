@@ -1,22 +1,20 @@
 package org.dimdev.dimdoors.world;
 
-import org.dimdev.dimdoors.CloudRenderBlank;
-import org.dimdev.dimdoors.config.DDProperties;
-import org.dimdev.dimdoors.ticking.CustomLimboPopulator;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.client.IRenderHandler;
+import org.dimdev.dimdoors.CloudRenderBlank;
+import org.dimdev.dimdoors.config.DDProperties;
+import org.dimdev.dimdoors.ticking.CustomLimboPopulator;
 
 public class PersonalPocketProvider extends PocketProvider {
-    private DDProperties properties;
+    private DDProperties         properties;
     private CustomLimboPopulator spawner;
-    private IRenderHandler skyRenderer;
+    private IRenderHandler       skyRenderer;
 
-    public PersonalPocketProvider() {
-        super();
-    }
+    public PersonalPocketProvider() { super(); }
 
     @Override
     public Vec3 getSkyColor(Entity cameraEntity, float partialTicks) {
@@ -24,16 +22,14 @@ public class PersonalPocketProvider extends PocketProvider {
         return Vec3.createVectorHelper(1, 1, 1);
     }
 
-    public boolean isSurfaceWorld() {
-        return false;
-    }
+    public boolean isSurfaceWorld() { return false; }
 
     @Override
     protected void generateLightBrightnessTable() {
         float f = 0.0F;
 
         for (int i = 0; i <= 15; ++i) {
-            float f1 = 1.0F - (float) i / 15.0F;
+            float f1                     = 1.0F - (float) i / 15.0F;
             this.lightBrightnessTable[i] = (15);
         }
     }

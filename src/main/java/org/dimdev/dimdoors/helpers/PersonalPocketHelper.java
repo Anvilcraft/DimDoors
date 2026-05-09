@@ -1,5 +1,3 @@
 package org.dimdev.dimdoors.helpers;
 
-public class PersonalPocketHelper {
-
-}
+public class PersonalPocketHelper {}

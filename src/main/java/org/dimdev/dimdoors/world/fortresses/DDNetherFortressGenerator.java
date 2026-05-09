@@ -1,9 +1,9 @@
 package org.dimdev.dimdoors.world.fortresses;
 
-import org.dimdev.dimdoors.config.DDProperties;
 import net.minecraft.world.gen.structure.MapGenNetherBridge;
 import net.minecraft.world.gen.structure.MapGenStructureIO;
 import net.minecraft.world.gen.structure.StructureStart;
+import org.dimdev.dimdoors.config.DDProperties;
 
 public class DDNetherFortressGenerator extends MapGenNetherBridge {
     public DDNetherFortressGenerator() {
@@ -18,6 +18,12 @@ public class DDNetherFortressGenerator extends MapGenNetherBridge {
 
     @Override
     protected StructureStart getStructureStart(int chunkX, int chunkZ) {
-        return new DDStructureNetherBridgeStart(this.worldObj, this.rand, chunkX, chunkZ, DDProperties.instance());
+        return new DDStructureNetherBridgeStart(
+            this.worldObj,
+            this.rand,
+            chunkX,
+            chunkZ,
+            DDProperties.instance()
+        );
     }
 }

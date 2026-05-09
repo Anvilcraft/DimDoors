@@ -1,16 +1,6 @@
 package org.dimdev.dimdoors.saving;
 
-import org.dimdev.dimdoors.Point3D;
-import org.dimdev.dimdoors.core.*;
-import org.dimdev.dimdoors.dungeon.DungeonData;
-import org.dimdev.dimdoors.helpers.DungeonHelper;
-import org.dimdev.dimdoors.DimDoors;
-import org.dimdev.dimdoors.util.DDLogger;
-import org.dimdev.dimdoors.util.FileFilters;
-import org.dimdev.dimdoors.util.Point4D;
 import com.google.common.io.Files;
-import net.minecraftforge.common.DimensionManager;
-
 import java.io.File;
 import java.io.FileFilter;
 import java.io.IOException;
@@ -19,6 +9,15 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map.Entry;
+import net.minecraftforge.common.DimensionManager;
+import org.dimdev.dimdoors.DimDoors;
+import org.dimdev.dimdoors.Point3D;
+import org.dimdev.dimdoors.core.*;
+import org.dimdev.dimdoors.dungeon.DungeonData;
+import org.dimdev.dimdoors.helpers.DungeonHelper;
+import org.dimdev.dimdoors.util.DDLogger;
+import org.dimdev.dimdoors.util.FileFilters;
+import org.dimdev.dimdoors.util.Point4D;
 
 public class DDSaveHandler {
     public static boolean loadAll() {
@@ -35,33 +34,33 @@ public class DDSaveHandler {
 
         DDLogger.startTimer("Loading data");
 
-        String basePath = DimensionManager.getCurrentSaveRootDirectory() + "/DimensionalDoors/data/";
+        String basePath =
+            DimensionManager.getCurrentSaveRootDirectory() + "/DimensionalDoors/data/";
         File dataDirectory = new File(basePath);
 
         // Check if the folder exists. If it doesn't, just return.
-        if (!dataDirectory.exists()) {
-            return true;
-        }
+        if (!dataDirectory.exists()) { return true; }
 
         // Load the dimension blacklist
         File blacklistFile = new File(basePath + "blacklist.txt");
 
         if (blacklistFile.exists()) {
             BlacklistProcessor blacklistReader = new BlacklistProcessor();
-            List<Integer> blacklist = readBlacklist(blacklistFile, blacklistReader);
+            List<Integer>      blacklist       = readBlacklist(blacklistFile, blacklistReader);
             PocketManager.createAndRegisterBlacklist(blacklist);
         }
 
         // Load the personal pockets mapping
-        File personalPocketMap = new File(basePath + "personalPockets.txt");
-        HashMap<String, Integer> ppMap = new HashMap<String, Integer>();
+        File                     personalPocketMap = new File(basePath + "personalPockets.txt");
+        HashMap<String, Integer> ppMap             = new HashMap<String, Integer>();
         if (personalPocketMap.exists()) {
-            PersonalPocketMappingProcessor ppMappingProcessor = new PersonalPocketMappingProcessor();
+            PersonalPocketMappingProcessor ppMappingProcessor =
+                new PersonalPocketMappingProcessor();
             ppMap = readPersonalPocketsMapping(personalPocketMap, ppMappingProcessor);
         }
 
         // List any dimension data files and read each dimension
-        DimDataProcessor reader = new DimDataProcessor();
+        DimDataProcessor                reader     = new DimDataProcessor();
         HashMap<Integer, PackedDimData> packedDims = new HashMap<Integer, PackedDimData>();
         FileFilter dataFileFilter = new FileFilters.RegexFileFilter("dim_-?\\d+\\.txt");
 
@@ -72,7 +71,6 @@ public class DDSaveHandler {
                 throw new IllegalStateException("The DD data for " + dataFile.getName().replace(".txt", "") + " at " + dataFile.getPath() + " is corrupted. Please report this on the MCF or on the DD github issues tracker.");
             }
             packedDims.put(packedDim.ID, packedDim);
-
         }
 
         List<PackedLinkData> linksToUnpack = new ArrayList<PackedLinkData>();
@@ -106,15 +104,13 @@ public class DDSaveHandler {
             verifyParents(packedDim, packedDims);
 
             //Load roots first by inserting them in the LinkedList first.
-            if (packedDim.RootID == packedDim.ID) {
-                dimsToRegister.addFirst(packedDim.ID);
-            }
+            if (packedDim.RootID == packedDim.ID) { dimsToRegister.addFirst(packedDim.ID); }
         }
 
         //load the children for each root
         while (!dimsToRegister.isEmpty()) {
-            Integer childID = dimsToRegister.pop();
-            PackedDimData data = packedDims.get(childID);
+            Integer       childID = dimsToRegister.pop();
+            PackedDimData data    = packedDims.get(childID);
             dimsToRegister.addAll(verifyChildren(data, packedDims));
             PocketManager.registerPackedDimData(data);
         }
@@ -129,7 +125,10 @@ public class DDSaveHandler {
      * @param packedDims
      * @return
      */
-    private static ArrayList<Integer> verifyChildren(PackedDimData packedDim, HashMap<Integer, PackedDimData> packedDims) {
+    private static ArrayList<Integer> verifyChildren(
+        PackedDimData                   packedDim,
+        HashMap<Integer, PackedDimData> packedDims
+    ) {
         ArrayList<Integer> children = new ArrayList<Integer>();
         children.addAll(packedDim.ChildIDs);
         boolean isMissing = false;
@@ -140,7 +139,21 @@ public class DDSaveHandler {
             }
         }
         if (isMissing) {
-            packedDim = (new PackedDimData(packedDim.ID, packedDim.Depth, packedDim.PackDepth, packedDim.ParentID, packedDim.RootID, packedDim.Orientation, DimensionType.getTypeFromIndex(packedDim.DimensionType), packedDim.IsFilled, packedDim.DungeonData, packedDim.Origin, children, packedDim.Links, packedDim.Tails));
+            packedDim = (new PackedDimData(
+                packedDim.ID,
+                packedDim.Depth,
+                packedDim.PackDepth,
+                packedDim.ParentID,
+                packedDim.RootID,
+                packedDim.Orientation,
+                DimensionType.getTypeFromIndex(packedDim.DimensionType),
+                packedDim.IsFilled,
+                packedDim.DungeonData,
+                packedDim.Origin,
+                children,
+                packedDim.Links,
+                packedDim.Tails
+            ));
             packedDims.put(packedDim.ID, packedDim);
         }
         return children;
@@ -149,19 +162,37 @@ public class DDSaveHandler {
     /**
      * Fixes the case where a child had its parent deleted OR where a parent forgot about its child
      * -Changes the missing parent to the dims root if its original parent is gone.
-     * -Finds the new parent and adds it to its list of children or reminds the old parent if it forgot its child
+     * -Finds the new parent and adds it to its list of children or reminds the old parent if it
+     * forgot its child
      *
      * @param packedDim
      * @param packedDims
      */
-    public static void verifyParents(PackedDimData packedDim, HashMap<Integer, PackedDimData> packedDims) {
+    public static void verifyParents(
+        PackedDimData                   packedDim,
+        HashMap<Integer, PackedDimData> packedDims
+    ) {
         ArrayList<Integer> fosterChildren = new ArrayList<Integer>();
         fosterChildren.add(packedDim.ID);
         DimensionType type = DimensionType.getTypeFromIndex(packedDim.DimensionType);
         //fix pockets without parents
         if (!packedDims.containsKey(packedDim.ParentID)) {
             //Fix the orphan by changing its root to its parent, re-connecting it to the list
-            packedDim = (new PackedDimData(packedDim.ID, 1, packedDim.PackDepth, packedDim.RootID, packedDim.RootID, packedDim.Orientation, type, packedDim.IsFilled, packedDim.DungeonData, packedDim.Origin, packedDim.ChildIDs, packedDim.Links, packedDim.Tails));
+            packedDim = (new PackedDimData(
+                packedDim.ID,
+                1,
+                packedDim.PackDepth,
+                packedDim.RootID,
+                packedDim.RootID,
+                packedDim.Orientation,
+                type,
+                packedDim.IsFilled,
+                packedDim.DungeonData,
+                packedDim.Origin,
+                packedDim.ChildIDs,
+                packedDim.Links,
+                packedDim.Tails
+            ));
             packedDims.put(packedDim.ID, packedDim);
         }
         //fix pockets whose parents have forgotten about them
@@ -169,14 +200,27 @@ public class DDSaveHandler {
         if (!fosterParent.ChildIDs.contains(packedDim.ID) && packedDim.ID != packedDim.RootID) {
             //find the root, and fix it by adding the orphan's ID to its children
             fosterChildren.addAll(fosterParent.ChildIDs);
-            fosterParent = (new PackedDimData(fosterParent.ID, fosterParent.Depth, fosterParent.PackDepth, fosterParent.ParentID, fosterParent.RootID, fosterParent.Orientation, type, fosterParent.IsFilled, fosterParent.DungeonData, fosterParent.Origin, fosterChildren, fosterParent.Links, fosterParent.Tails));
+            fosterParent = (new PackedDimData(
+                fosterParent.ID,
+                fosterParent.Depth,
+                fosterParent.PackDepth,
+                fosterParent.ParentID,
+                fosterParent.RootID,
+                fosterParent.Orientation,
+                type,
+                fosterParent.IsFilled,
+                fosterParent.DungeonData,
+                fosterParent.Origin,
+                fosterChildren,
+                fosterParent.Links,
+                fosterParent.Tails
+            ));
             packedDims.put(fosterParent.ID, fosterParent);
         }
-
     }
 
     public static boolean unpackLinkData(List<PackedLinkData> linksToUnpack) {
-        Point3D fakePoint = new Point3D(-1, -1, -1);
+        Point3D              fakePoint     = new Point3D(-1, -1, -1);
         List<PackedLinkData> unpackedLinks = new ArrayList<PackedLinkData>();
         /**
          * sort through the list, unpacking links that do not have parents.
@@ -185,13 +229,23 @@ public class DDSaveHandler {
         for (PackedLinkData packedLink : linksToUnpack) {
             if (packedLink.parent.equals(fakePoint)) {
                 NewDimData data = PocketManager.getDimensionData(packedLink.source.getDimension());
-                LinkType linkType = LinkType.getLinkTypeFromIndex(packedLink.tail.linkType);
+                LinkType   linkType = LinkType.getLinkTypeFromIndex(packedLink.tail.linkType);
 
-
-                DimLink link = data.createLink(packedLink.source, linkType, packedLink.orientation, packedLink.lock);
+                DimLink link = data.createLink(
+                    packedLink.source,
+                    linkType,
+                    packedLink.orientation,
+                    packedLink.lock
+                );
                 Point4D destination = packedLink.tail.destination;
                 if (destination != null) {
-                    PocketManager.createDimensionDataDangerously(destination.getDimension()).setLinkDestination(link, destination.getX(), destination.getY(), destination.getZ());
+                    PocketManager.createDimensionDataDangerously(destination.getDimension())
+                        .setLinkDestination(
+                            link,
+                            destination.getX(),
+                            destination.getY(),
+                            destination.getZ()
+                        );
                 }
                 unpackedLinks.add(packedLink);
             }
@@ -201,9 +255,14 @@ public class DDSaveHandler {
         //unpack remaining children
         while (!linksToUnpack.isEmpty()) {
             for (PackedLinkData packedLink : linksToUnpack) {
-                NewDimData data = PocketManager.createDimensionDataDangerously(packedLink.source.getDimension());
+                NewDimData data =
+                    PocketManager.createDimensionDataDangerously(packedLink.source.getDimension());
                 if (data.getLink(packedLink.parent) != null) {
-                    data.createChildLink(packedLink.source, data.getLink(packedLink.parent), packedLink.lock);
+                    data.createChildLink(
+                        packedLink.source,
+                        data.getLink(packedLink.parent),
+                        packedLink.lock
+                    );
                 }
                 unpackedLinks.add(packedLink);
             }
@@ -211,7 +270,6 @@ public class DDSaveHandler {
         }
         return true;
     }
-
 
     private static PackedDimData readDimension(File dataFile, DimDataProcessor reader) {
         try {
@@ -224,18 +282,22 @@ public class DDSaveHandler {
         }
     }
 
-    public static boolean saveAll(Iterable<? extends IPackable<PackedDimData>> dimensions,
-                                  List<Integer> blacklist, boolean checkModified) throws IOException {
+    public static boolean saveAll(
+        Iterable<? extends IPackable<PackedDimData>> dimensions,
+        List<Integer>                                blacklist,
+        boolean                                      checkModified
+    ) throws IOException {
         // Create the data directory for our dimensions
         // Don't catch exceptions here. If we can't create this folder,
         // the mod should crash to let the user know early on.
 
         // Get the save directory path
-        File saveDirectory = new File(DimDoors.instance.getCurrentSavePath() + "/DimensionalDoors/data/");
-        String savePath = saveDirectory.getAbsolutePath();
-        String baseSavePath = savePath + "/dim_";
-        File backupDirectory = new File(savePath + "/backup");
-        String baseBackupPath = backupDirectory.getAbsolutePath() + "/dim_";
+        File saveDirectory =
+            new File(DimDoors.instance.getCurrentSavePath() + "/DimensionalDoors/data/");
+        String savePath        = saveDirectory.getAbsolutePath();
+        String baseSavePath    = savePath + "/dim_";
+        File   backupDirectory = new File(savePath + "/backup");
+        String baseBackupPath  = backupDirectory.getAbsolutePath() + "/dim_";
 
         if (!saveDirectory.exists()) {
             // Create the save directory
@@ -254,8 +316,8 @@ public class DDSaveHandler {
         writePersonalPocketMap(PocketManager.getPersonalPocketMapping(), savePath);
 
         // Write the dimension save data
-        boolean succeeded = true;
-        DimDataProcessor writer = new DimDataProcessor();
+        boolean          succeeded = true;
+        DimDataProcessor writer    = new DimDataProcessor();
         for (IPackable<PackedDimData> dimension : dimensions) {
             // Check if the dimension should be saved
             if (!checkModified || dimension.isModified()) {
@@ -272,9 +334,9 @@ public class DDSaveHandler {
 
     private static boolean writeBlacklist(List<Integer> blacklist, String savePath) {
         try {
-            BlacklistProcessor writer = new BlacklistProcessor();
-            File tempFile = new File(savePath + "/blacklist.tmp");
-            File saveFile = new File(savePath + "/blacklist.txt");
+            BlacklistProcessor writer   = new BlacklistProcessor();
+            File               tempFile = new File(savePath + "/blacklist.tmp");
+            File               saveFile = new File(savePath + "/blacklist.txt");
             writer.writeToFile(tempFile, blacklist);
             saveFile.delete();
             tempFile.renameTo(saveFile);
@@ -286,28 +348,38 @@ public class DDSaveHandler {
         }
     }
 
-    private static boolean writePersonalPocketMap(HashMap<String, NewDimData> hashMap, String savePath) {
+    private static boolean writePersonalPocketMap(
+        HashMap<String, NewDimData> hashMap,
+        String                      savePath
+    ) {
         try {
             HashMap<String, Integer> ppMap = new HashMap<String, Integer>();
 
             for (Entry<String, NewDimData> pair : hashMap.entrySet()) {
                 ppMap.put(pair.getKey(), pair.getValue().id());
             }
-            PersonalPocketMappingProcessor writer = new PersonalPocketMappingProcessor();
-            File tempFile = new File(savePath + "/personalPockets.tmp");
-            File saveFile = new File(savePath + "/personalPockets.txt");
+            PersonalPocketMappingProcessor writer   = new PersonalPocketMappingProcessor();
+            File                           tempFile = new File(savePath + "/personalPockets.tmp");
+            File                           saveFile = new File(savePath + "/personalPockets.txt");
             writer.writeToFile(tempFile, ppMap);
             saveFile.delete();
             tempFile.renameTo(saveFile);
             return true;
         } catch (Exception e) {
-            System.err.println("Could not save personal pockets mapping. The following error occurred:");
+            System.err.println(
+                "Could not save personal pockets mapping. The following error occurred:"
+            );
             printException(e, true);
             return false;
         }
     }
 
-    private static boolean writeDimension(IPackable<PackedDimData> dimension, DimDataProcessor writer, String basePath, String backupPath) {
+    private static boolean writeDimension(
+        IPackable<PackedDimData> dimension,
+        DimDataProcessor         writer,
+        String                   basePath,
+        String                   backupPath
+    ) {
         try {
             File saveFile = new File(basePath + dimension.name() + ".txt");
 
@@ -319,7 +391,10 @@ public class DDSaveHandler {
             writer.writeToFile(saveFile, dimension.pack());
             return true;
         } catch (Exception e) {
-            System.err.println("Could not save data for dimension #" + dimension.name() + ". The following error occurred:");
+            System.err.println(
+                "Could not save data for dimension #" + dimension.name()
+                + ". The following error occurred:"
+            );
             printException(e, true);
             return false;
         }
@@ -346,9 +421,7 @@ public class DDSaveHandler {
     //TODO - make this more robust
     public static DungeonData unpackDungeonData(PackedDungeonData packedDungeon) {
         for (DungeonData data : DungeonHelper.instance().getRegisteredDungeons()) {
-            if (data.schematicName().equals(packedDungeon.SchematicName)) {
-                return data;
-            }
+            if (data.schematicName().equals(packedDungeon.SchematicName)) { return data; }
         }
         return null;
     }
@@ -356,8 +429,7 @@ public class DDSaveHandler {
     public static List<Integer> readBlacklist(File blacklistFile, BlacklistProcessor reader) {
         try {
             List<Integer> list = reader.readFromFile(blacklistFile);
-            if (list == null)
-                return new ArrayList<Integer>(0);
+            if (list == null) return new ArrayList<Integer>(0);
             return list;
         } catch (Exception e) {
             e.printStackTrace();
@@ -365,7 +437,10 @@ public class DDSaveHandler {
         }
     }
 
-    public static HashMap<String, Integer> readPersonalPocketsMapping(File ppMap, PersonalPocketMappingProcessor reader) {
+    public static HashMap<String, Integer> readPersonalPocketsMapping(
+        File                           ppMap,
+        PersonalPocketMappingProcessor reader
+    ) {
         try {
             return reader.readFromFile(ppMap);
         } catch (Exception e) {

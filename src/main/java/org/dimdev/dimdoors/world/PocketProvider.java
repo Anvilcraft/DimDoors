@@ -1,12 +1,5 @@
 package org.dimdev.dimdoors.world;
 
-import org.dimdev.dimdoors.CloudRenderBlank;
-import org.dimdev.dimdoors.config.DDProperties;
-import org.dimdev.dimdoors.core.DimensionType;
-import org.dimdev.dimdoors.core.NewDimData;
-import org.dimdev.dimdoors.core.PocketManager;
-import org.dimdev.dimdoors.DimDoors;
-import org.dimdev.dimdoors.ticking.CustomLimboPopulator;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.Entity;
@@ -16,17 +9,24 @@ import net.minecraft.world.WorldProvider;
 import net.minecraft.world.biome.WorldChunkManagerHell;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraftforge.client.IRenderHandler;
+import org.dimdev.dimdoors.CloudRenderBlank;
+import org.dimdev.dimdoors.DimDoors;
+import org.dimdev.dimdoors.config.DDProperties;
+import org.dimdev.dimdoors.core.DimensionType;
+import org.dimdev.dimdoors.core.NewDimData;
+import org.dimdev.dimdoors.core.PocketManager;
+import org.dimdev.dimdoors.ticking.CustomLimboPopulator;
 
 public class PocketProvider extends WorldProvider {
-    private final DDProperties properties;
+    private final DDProperties     properties;
     protected CustomLimboPopulator spawner;
-    protected IRenderHandler skyRenderer;
+    protected IRenderHandler       skyRenderer;
 
     public PocketProvider() {
-        this.hasNoSky = true;
+        this.hasNoSky    = true;
         this.skyRenderer = new PocketSkyProvider();
 
-        this.spawner = DimDoors.spawner;
+        this.spawner    = DimDoors.spawner;
         this.properties = DimDoors.properties;
     }
 
@@ -72,9 +72,7 @@ public class PocketProvider extends WorldProvider {
         return false;
     }
 
-    public float calculateCelestialAngle(long par1, float par3) {
-        return .5F;
-    }
+    public float calculateCelestialAngle(long par1, float par3) { return .5F; }
 
     @Override
     protected void generateLightBrightnessTable() {
@@ -99,9 +97,10 @@ public class PocketProvider extends WorldProvider {
 
     @Override
     public String getDimensionName() {
-        //TODO: This should be a proper name. We need to show people proper names for things whenever possible.
-        //The question is whether this should be "Pocket Dimension" or "Pocket Dimension #" -- I'm not going to change
-        //it out of concern that it could break something. ~SenseiKiwi
+        //TODO: This should be a proper name. We need to show people proper names for things
+        //whenever possible. The question is whether this should be "Pocket Dimension" or "Pocket
+        //Dimension #" -- I'm not going to change it out of concern that it could break something.
+        //~SenseiKiwi
         return "PocketDim " + this.dimensionId;
     }
 

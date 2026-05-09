@@ -1,11 +1,8 @@
 package org.dimdev.dimdoors.blocks;
 
-import org.dimdev.dimdoors.core.*;
-import org.dimdev.dimdoors.items.ItemDDKey;
-import org.dimdev.dimdoors.DimDoors;
-import org.dimdev.dimdoors.tileentities.TileEntityTransTrapdoor;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockTrapDoor;
 import net.minecraft.block.ITileEntityProvider;
@@ -19,11 +16,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
-
-import java.util.Random;
+import org.dimdev.dimdoors.DimDoors;
+import org.dimdev.dimdoors.core.*;
+import org.dimdev.dimdoors.items.ItemDDKey;
+import org.dimdev.dimdoors.tileentities.TileEntityTransTrapdoor;
 
 public class TransTrapdoor extends BlockTrapDoor implements IDimDoor, ITileEntityProvider {
-
     public TransTrapdoor(Material material) {
         super(material);
         this.setCreativeTab(DimDoors.dimDoorsCreativeTab);
@@ -31,7 +29,8 @@ public class TransTrapdoor extends BlockTrapDoor implements IDimDoor, ITileEntit
 
     @Override
     public void registerBlockIcons(IIconRegister par1IconRegister) {
-        this.blockIcon = par1IconRegister.registerIcon(DimDoors.modid + ":" + this.getUnlocalizedName());
+        this.blockIcon =
+            par1IconRegister.registerIcon(DimDoors.modid + ":" + this.getUnlocalizedName());
     }
 
     //Teleports the player to the exit link of that dimension, assuming it is a pocket
@@ -46,28 +45,42 @@ public class TransTrapdoor extends BlockTrapDoor implements IDimDoor, ITileEntit
 
     public boolean checkCanOpen(World world, int x, int y, int z, EntityPlayer player) {
         DimLink link = PocketManager.getLink(x, y, z, world);
-        if (link == null || player == null) {
-            return link == null;
-        }
-        if (!link.getLockState()) {
-            return true;
-        }
+        if (link == null || player == null) { return link == null; }
+        if (!link.getLockState()) { return true; }
 
         for (ItemStack item : player.inventory.mainInventory) {
             if (item != null) {
                 if (item.getItem() instanceof ItemDDKey) {
-                    if (link.tryToOpen(item)) {
-                        return true;
-                    }
+                    if (link.tryToOpen(item)) { return true; }
                 }
             }
         }
         return false;
     }
 
-    public boolean onBlockActivated(World par1World, int par2, int par3, int par4, EntityPlayer par5EntityPlayer, int par6, float par7, float par8, float par9) {
+    public boolean onBlockActivated(
+        World        par1World,
+        int          par2,
+        int          par3,
+        int          par4,
+        EntityPlayer par5EntityPlayer,
+        int          par6,
+        float        par7,
+        float        par8,
+        float        par9
+    ) {
         if (this.checkCanOpen(par1World, par2, par3, par4, par5EntityPlayer)) {
-            return super.onBlockActivated(par1World, par2, par3, par4, par5EntityPlayer, par6, par7, par8, par9);
+            return super.onBlockActivated(
+                par1World,
+                par2,
+                par3,
+                par4,
+                par5EntityPlayer,
+                par6,
+                par7,
+                par8,
+                par9
+            );
         }
         return false;
     }
@@ -82,7 +95,8 @@ public class TransTrapdoor extends BlockTrapDoor implements IDimDoor, ITileEntit
     public void enterDimDoor(World world, int x, int y, int z, Entity entity) {
         if (!world.isRemote && func_150118_d(world.getBlockMetadata(x, y, z))) {
             DimLink link = PocketManager.getLink(x, y, z, world);
-            if (link != null && (link.linkType() != LinkType.PERSONAL || entity instanceof EntityPlayer)) {
+            if (link != null
+                && (link.linkType() != LinkType.PERSONAL || entity instanceof EntityPlayer)) {
                 DDTeleporter.traverseDimDoor(world, link, entity, this);
             }
             super.func_150120_a(world, x, y, z, false);
@@ -92,7 +106,12 @@ public class TransTrapdoor extends BlockTrapDoor implements IDimDoor, ITileEntit
     @Override
     public void onBlockAdded(World world, int x, int y, int z) {
         this.placeLink(world, x, y, z);
-        world.setTileEntity(x, y, z, this.createNewTileEntity(world, world.getBlockMetadata(x, y, z)));
+        world.setTileEntity(
+            x,
+            y,
+            z,
+            this.createNewTileEntity(world, world.getBlockMetadata(x, y, z))
+        );
     }
 
     @Override
@@ -104,7 +123,7 @@ public class TransTrapdoor extends BlockTrapDoor implements IDimDoor, ITileEntit
     public void placeLink(World world, int x, int y, int z) {
         if (!world.isRemote) {
             NewDimData dimension = PocketManager.createDimensionData(world);
-            DimLink link = dimension.getLink(x, y, z);
+            DimLink    link      = dimension.getLink(x, y, z);
             if (link == null && dimension.isPocketDimension()) {
                 dimension.createLink(x, y, z, LinkType.UNSAFE_EXIT, 0);
             }
@@ -113,7 +132,14 @@ public class TransTrapdoor extends BlockTrapDoor implements IDimDoor, ITileEntit
 
     @Override
     @SideOnly(Side.CLIENT)
-    public ItemStack getPickBlock(MovingObjectPosition target, World world, int x, int y, int z, EntityPlayer player) {
+    public ItemStack getPickBlock(
+        MovingObjectPosition target,
+        World                world,
+        int                  x,
+        int                  y,
+        int                  z,
+        EntityPlayer         player
+    ) {
         return new ItemStack(this.getDoorItem(), 1, 0);
     }
 
@@ -127,9 +153,7 @@ public class TransTrapdoor extends BlockTrapDoor implements IDimDoor, ITileEntit
         return Item.getItemFromBlock(DimDoors.transTrapdoor);
     }
 
-    public static boolean isTrapdoorSetLow(int metadata) {
-        return (metadata & 8) == 0;
-    }
+    public static boolean isTrapdoorSetLow(int metadata) { return (metadata & 8) == 0; }
 
     @Override
     public TileEntity initDoorTE(World world, int x, int y, int z) {

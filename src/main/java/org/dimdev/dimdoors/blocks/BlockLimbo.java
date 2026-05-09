@@ -1,32 +1,32 @@
 package org.dimdev.dimdoors.blocks;
 
-import org.dimdev.dimdoors.DimDoors;
-import org.dimdev.dimdoors.world.LimboDecay;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-
-import java.util.Random;
+import org.dimdev.dimdoors.DimDoors;
+import org.dimdev.dimdoors.world.LimboDecay;
 
 public class BlockLimbo extends Block {
-    private final int limboDimensionID;
+    private final int        limboDimensionID;
     private final LimboDecay decay;
 
     public BlockLimbo(int j, Material par2Material, int limboDimensionID, LimboDecay decay) {
         super(Material.ground);
         this.limboDimensionID = limboDimensionID;
-        this.decay = decay;
+        this.decay            = decay;
         this.setTickRandomly(true);
         this.setCreativeTab(DimDoors.dimDoorsCreativeTab);
     }
 
     /**
-     * Retrieves the block texture to use based on the display side. Args: iBlockAccess, x, y, z, side
+     * Retrieves the block texture to use based on the display side. Args: iBlockAccess, x, y, z,
+     * side
      */
     @SideOnly(Side.CLIENT)
     @Override
@@ -36,7 +36,8 @@ public class BlockLimbo extends Block {
 
     @Override
     public void registerBlockIcons(IIconRegister iconRegister) {
-        this.blockIcon = iconRegister.registerIcon(DimDoors.modid + ":" + this.getUnlocalizedName());
+        this.blockIcon =
+            iconRegister.registerIcon(DimDoors.modid + ":" + this.getUnlocalizedName());
     }
 
     @Override
@@ -45,7 +46,8 @@ public class BlockLimbo extends Block {
     }
 
     /**
-     * If the block is in Limbo, attempt to decay surrounding blocks upon receiving a random update tick.
+     * If the block is in Limbo, attempt to decay surrounding blocks upon receiving a random update
+     * tick.
      */
     @Override
     public void updateTick(World world, int x, int y, int z, Random random) {

@@ -1,9 +1,21 @@
 package org.dimdev.dimdoors.core;
 
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+import io.netty.buffer.ByteBuf;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
+import net.minecraftforge.common.DimensionManager;
+import org.dimdev.dimdoors.DimDoors;
 import org.dimdev.dimdoors.config.DDProperties;
 import org.dimdev.dimdoors.helpers.Compactor;
 import org.dimdev.dimdoors.helpers.DeleteFolder;
-import org.dimdev.dimdoors.DimDoors;
 import org.dimdev.dimdoors.saving.DDSaveHandler;
 import org.dimdev.dimdoors.saving.OldSaveImporter;
 import org.dimdev.dimdoors.saving.PackedDimData;
@@ -12,19 +24,6 @@ import org.dimdev.dimdoors.watcher.ClientDimData;
 import org.dimdev.dimdoors.watcher.ClientLinkData;
 import org.dimdev.dimdoors.watcher.IUpdateWatcher;
 import org.dimdev.dimdoors.watcher.UpdateWatcherProxy;
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldServer;
-import net.minecraftforge.common.DimensionManager;
-
-import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 
 /**
  * This class regulates all the operations involving the storage and
@@ -43,7 +42,12 @@ public class PocketManager {
         // that any link destinations must be real dimensions controlled by
         // PocketManager.
 
-        public InnerDimData(int id, InnerDimData parent, DimensionType type, IUpdateWatcher<ClientLinkData> linkWatcher) {
+        public InnerDimData(
+            int                            id,
+            InnerDimData                   parent,
+            DimensionType                  type,
+            IUpdateWatcher<ClientLinkData> linkWatcher
+        ) {
             super(id, parent, type, linkWatcher);
         }
 
@@ -51,33 +55,34 @@ public class PocketManager {
             // This constructor is meant for client-side code only
             super(id, root, type);
         }
-
     }
 
     public static class ClientLinkWatcher implements IUpdateWatcher<ClientLinkData> {
         @Override
         public void onCreated(ClientLinkData link) {
-            Point4D source = link.point;
+            Point4D    source    = link.point;
             NewDimData dimension = getDimensionData(source.getDimension());
-            if (dimension != null && dimension.getLink(source.getX(), source.getY(), source.getZ()) == null)
+            if (dimension != null
+                && dimension.getLink(source.getX(), source.getY(), source.getZ()) == null)
                 dimension.createLink(source, LinkType.CLIENT, 0, link.lock);
         }
 
         @Override
         public void onDeleted(ClientLinkData link) {
-            Point4D source = link.point;
+            Point4D    source    = link.point;
             NewDimData dimension = getDimensionData(source.getDimension());
-            if (dimension != null && dimension.getLink(source.getX(), source.getY(), source.getZ()) != null)
+            if (dimension != null
+                && dimension.getLink(source.getX(), source.getY(), source.getZ()) != null)
                 dimension.deleteLink(source.getX(), source.getY(), source.getZ());
         }
 
         @Override
         public void update(ClientLinkData link) {
-            Point4D source = link.point;
+            Point4D    source    = link.point;
             NewDimData dimension = getDimensionData(source.getDimension());
             if (dimension != null) {
                 DimLink dLink = dimension.getLink(source);
-                dLink.lock = link.lock;
+                dLink.lock    = link.lock;
             }
         }
     }
@@ -116,30 +121,30 @@ public class PocketManager {
 
     private static final int OVERWORLD_DIMENSION_ID = 0;
 
-    private static volatile boolean isLoading = false;
-    private static volatile boolean isLoaded = false;
-    private static volatile boolean isSaving = false;
+    private static volatile boolean isLoading   = false;
+    private static volatile boolean isLoaded    = false;
+    private static volatile boolean isSaving    = false;
     /**
      * Set as true if we are a client that has connected to a dedicated server
      */
-    public static volatile boolean isConnected = false;
-    private static final UpdateWatcherProxy<ClientLinkData> linkWatcher = new UpdateWatcherProxy<ClientLinkData>();
-    private static final UpdateWatcherProxy<ClientDimData> dimWatcher = new UpdateWatcherProxy<ClientDimData>();
+    public static volatile boolean  isConnected = false;
+    private static final UpdateWatcherProxy<ClientLinkData> linkWatcher =
+        new UpdateWatcherProxy<ClientLinkData>();
+    private static final UpdateWatcherProxy<ClientDimData> dimWatcher =
+        new UpdateWatcherProxy<ClientDimData>();
     private static ArrayList<NewDimData> rootDimensions = null;
 
     // HashMap that maps all the dimension IDs registered with DimDoors to their
     // DD data.
-    private static HashMap<Integer, InnerDimData> dimensionData = null;
+    private static HashMap<Integer, InnerDimData> dimensionData        = null;
     // ArrayList that stores the dimension IDs of any dimension that has been
     // deleted.
-    private static ArrayList<Integer> dimensionIDBlackList = null;
+    private static ArrayList<Integer>             dimensionIDBlackList = null;
 
     // Stores all the personal pocket mappings
     private static HashMap<String, NewDimData> personalPocketsMapping = null;
 
-    public static boolean isLoaded() {
-        return isLoaded;
-    }
+    public static boolean isLoaded() { return isLoaded; }
 
     /**
      * simple method called on startup to register all dims saved in the dim
@@ -151,21 +156,19 @@ public class PocketManager {
         if (isLoaded) {
             throw new IllegalStateException("Pocket dimensions have already been loaded!");
         }
-        if (isLoading) {
-            return;
-        }
+        if (isLoading) { return; }
         isLoading = true;
 
-        dimensionData = new HashMap<Integer, InnerDimData>();
-        rootDimensions = new ArrayList<NewDimData>();
-        dimensionIDBlackList = new ArrayList<Integer>();
+        dimensionData          = new HashMap<Integer, InnerDimData>();
+        rootDimensions         = new ArrayList<NewDimData>();
+        dimensionIDBlackList   = new ArrayList<Integer>();
         personalPocketsMapping = new HashMap<String, NewDimData>();
 
         if (FMLCommonHandler.instance().getEffectiveSide().isClient()) {
             // Shouldnt try to load everything if we are a client
             // This was preventing onPacket from loading properly
             isLoading = false;
-            isLoaded = true;
+            isLoaded  = true;
             return;
         }
         // Register Limbo
@@ -177,39 +180,46 @@ public class PocketManager {
         // Register pocket dimensions
         registerPockets(properties);
 
-        isLoaded = true;
+        isLoaded  = true;
         isLoading = false;
     }
 
     public static boolean registerPackedDimData(PackedDimData packedData) {
-        InnerDimData dimData;
+        InnerDimData  dimData;
         DimensionType type = DimensionType.getTypeFromIndex(packedData.DimensionType);
-        if (type == null) {
-            throw new IllegalArgumentException("Invalid dimension type");
-        }
+        if (type == null) { throw new IllegalArgumentException("Invalid dimension type"); }
         // register roots
         if (packedData.ID == packedData.ParentID) {
-            dimData = new InnerDimData(packedData.ID, null, type, linkWatcher);
-            dimData.root = dimData;
-            dimData.parent = dimData;
-            dimData.depth = packedData.Depth;
+            dimData          = new InnerDimData(packedData.ID, null, type, linkWatcher);
+            dimData.root     = dimData;
+            dimData.parent   = dimData;
+            dimData.depth    = packedData.Depth;
             dimData.isFilled = packedData.IsFilled;
-            dimData.origin = new Point4D(packedData.Origin.getX(), packedData.Origin.getY(), packedData.Origin.getZ(), packedData.ID);
+            dimData.origin   = new Point4D(
+                packedData.Origin.getX(),
+                packedData.Origin.getY(),
+                packedData.Origin.getZ(),
+                packedData.ID
+            );
 
             PocketManager.rootDimensions.add(dimData);
         } else
         // register children
         {
             InnerDimData test = PocketManager.dimensionData.get(packedData.ParentID);
-            dimData = new InnerDimData(packedData.ID, test, type, linkWatcher);
-            dimData.isFilled = packedData.IsFilled;
-            dimData.origin = new Point4D(packedData.Origin.getX(), packedData.Origin.getY(), packedData.Origin.getZ(), packedData.ID);
+            dimData           = new InnerDimData(packedData.ID, test, type, linkWatcher);
+            dimData.isFilled  = packedData.IsFilled;
+            dimData.origin    = new Point4D(
+                packedData.Origin.getX(),
+                packedData.Origin.getY(),
+                packedData.Origin.getZ(),
+                packedData.ID
+            );
             dimData.root = PocketManager.createDimensionData(packedData.RootID);
 
             if (packedData.DungeonData != null) {
                 dimData.dungeon = DDSaveHandler.unpackDungeonData(packedData.DungeonData);
             }
-
         }
         PocketManager.dimensionData.put(dimData.id, dimData);
         getDimwatcher().onCreated(new ClientDimData(dimData));
@@ -225,9 +235,7 @@ public class PocketManager {
         // own version of NewDimData, this will throw an exception.
         InnerDimData dimension = (InnerDimData) target;
         if (dimension.isPocketDimension() && DimensionManager.getWorld(dimension.id()) == null) {
-            if (deleteFolder) {
-                deleteDimensionFiles(dimension);
-            }
+            if (deleteFolder) { deleteDimensionFiles(dimension); }
             // Note: We INTENTIONALLY don't unregister the dimensions that we
             // delete with Forge. Instead, we keep them registered to stop Forge
             // from reallocating those IDs to other mods such as Mystcraft. This
@@ -245,9 +253,11 @@ public class PocketManager {
         // sake of efficiency. Don't call this on a loaded dimension or bad
         // things will happen!
         String saveRootPath = DimensionManager.getCurrentSaveRootDirectory().getAbsolutePath();
-        File saveDirectory = new File(saveRootPath + "/DimensionalDoors/pocketDimID" + dimension.id());
+        File   saveDirectory =
+            new File(saveRootPath + "/DimensionalDoors/pocketDimID" + dimension.id());
         DeleteFolder.deleteFolder(saveDirectory);
-        File dataFile = new File(saveRootPath + "/DimensionalDoors/data/dim_" + dimension.id() + ".txt");
+        File dataFile =
+            new File(saveRootPath + "/DimensionalDoors/data/dim_" + dimension.id() + ".txt");
         dataFile.delete();
     }
 
@@ -261,7 +271,9 @@ public class PocketManager {
             dimension.clear();
         } else {
             // This should never happen. A simple sanity check.
-            throw new IllegalArgumentException("The specified dimension is not listed with PocketManager.");
+            throw new IllegalArgumentException(
+                "The specified dimension is not listed with PocketManager."
+            );
         }
     }
 
@@ -271,14 +283,22 @@ public class PocketManager {
                 try {
                     if (dimension.type() == DimensionType.PERSONAL) {
                         if (!DimensionManager.isDimensionRegistered(dimension.id())) {
-                            DimensionManager.registerDimension(dimension.id(), properties.PersonalPocketProviderID);
+                            DimensionManager.registerDimension(
+                                dimension.id(),
+                                properties.PersonalPocketProviderID
+                            );
                         }
                     } else {
-                        DimensionManager.registerDimension(dimension.id(), properties.PocketProviderID);
+                        DimensionManager.registerDimension(
+                            dimension.id(),
+                            properties.PocketProviderID
+                        );
                     }
                 } catch (Exception e) {
-                    System.err.println("Could not register pocket dimension #" + dimension.id()
-                            + ". Probably caused by a version update/save data corruption/other mods.");
+                    System.err.println(
+                        "Could not register pocket dimension #" + dimension.id()
+                        + ". Probably caused by a version update/save data corruption/other mods."
+                    );
                     e.printStackTrace();
                 }
             }
@@ -291,7 +311,10 @@ public class PocketManager {
                 try {
                     DimensionManager.unregisterDimension(dimension.id());
                 } catch (Exception e) {
-                    System.err.println("An unexpected error occurred while unregistering pocket dimension #" + dimension.id() + ":");
+                    System.err.println(
+                        "An unexpected error occurred while unregistering pocket dimension #"
+                        + dimension.id() + ":"
+                    );
                     e.printStackTrace();
                 }
             }
@@ -300,7 +323,10 @@ public class PocketManager {
             try {
                 DimensionManager.unregisterDimension(dimID);
             } catch (Exception e) {
-                System.err.println("An unexpected error occurred while unregistering blacklisted dim #" + dimID + ":");
+                System.err.println(
+                    "An unexpected error occurred while unregistering blacklisted dim #" + dimID
+                    + ":"
+                );
                 e.printStackTrace();
             }
         }
@@ -334,20 +360,14 @@ public class PocketManager {
 
             // Load save data
             System.out.println("Loading Dimensional Doors save data...");
-            if (DDSaveHandler.loadAll()) {
-                System.out.println("Loaded successfully!");
-            }
+            if (DDSaveHandler.loadAll()) { System.out.println("Loaded successfully!"); }
         }
     }
 
     public static void save(boolean checkModified) {
-        if (!isLoaded) {
-            return;
-        }
+        if (!isLoaded) { return; }
         // Check this last to make sure we set the flag shortly after.
-        if (isSaving) {
-            return;
-        }
+        if (isSaving) { return; }
         isSaving = true;
 
         try {
@@ -357,15 +377,11 @@ public class PocketManager {
             // PocketManager.save() don't need to catch it. We want MC to
             // crash if something really bad happens rather than ignoring it!
             throw new RuntimeException(e);
-        } finally {
-            isSaving = false;
-        }
+        } finally { isSaving = false; }
     }
 
     public static WorldServer loadDimension(int id) {
-        if (!DimensionManager.isDimensionRegistered(id)) {
-            return null;
-        }
+        if (!DimensionManager.isDimensionRegistered(id)) { return null; }
 
         WorldServer world = DimensionManager.getWorld(id);
         if (world == null) {
@@ -390,18 +406,26 @@ public class PocketManager {
      * @param playername
      * @return
      */
-    public static NewDimData registerPocket(NewDimData parent, DimensionType type, String playername) {
+    public static NewDimData registerPocket(
+        NewDimData    parent,
+        DimensionType type,
+        String        playername
+    ) {
         if (parent == null) {
-            throw new IllegalArgumentException("parent cannot be null. A pocket dimension must always have a parent dimension.");
+            throw new IllegalArgumentException(
+                "parent cannot be null. A pocket dimension must always have a parent dimension."
+            );
         }
 
-        DDProperties properties = DDProperties.instance();
-        int dimensionID = DimensionManager.getNextFreeDimId();
+        DDProperties properties  = DDProperties.instance();
+        int          dimensionID = DimensionManager.getNextFreeDimId();
 
         // register a personal pocket
         if (type == DimensionType.PERSONAL) {
             if (playername == null) {
-                throw new IllegalArgumentException("A personal pocket must be attached to a playername");
+                throw new IllegalArgumentException(
+                    "A personal pocket must be attached to a playername"
+                );
             }
             DimensionManager.registerDimension(dimensionID, properties.PersonalPocketProviderID);
             NewDimData data = registerDimension(dimensionID, (InnerDimData) parent, type);
@@ -410,8 +434,12 @@ public class PocketManager {
         } else { // register a pocket as personal if its parents are personal, but
             // without a mapping.
             if (parent.type == DimensionType.PERSONAL) {
-                DimensionManager.registerDimension(dimensionID, properties.PersonalPocketProviderID);
-                NewDimData data = registerDimension(dimensionID, (InnerDimData) parent, DimensionType.PERSONAL);
+                DimensionManager.registerDimension(
+                    dimensionID,
+                    properties.PersonalPocketProviderID
+                );
+                NewDimData data =
+                    registerDimension(dimensionID, (InnerDimData) parent, DimensionType.PERSONAL);
                 return data;
             }
 
@@ -419,7 +447,6 @@ public class PocketManager {
             DimensionManager.registerDimension(dimensionID, properties.PocketProviderID);
             return registerDimension(dimensionID, (InnerDimData) parent, type);
         }
-
     }
 
     public static NewDimData registerPocket(NewDimData parent, DimensionType type) {
@@ -434,25 +461,37 @@ public class PocketManager {
      * @param type
      * @return
      */
-    private static NewDimData registerDimension(int dimensionID, InnerDimData parent, DimensionType type) {
+    private static NewDimData registerDimension(
+        int           dimensionID,
+        InnerDimData  parent,
+        DimensionType type
+    ) {
         if (dimensionData.containsKey(dimensionID)) {
             if (PocketManager.dimensionIDBlackList.contains(dimensionID)) {
-                throw new IllegalArgumentException("Cannot register a dimension with ID = " + dimensionID + " because it has been blacklisted.");
+                throw new IllegalArgumentException(
+                    "Cannot register a dimension with ID = " + dimensionID
+                    + " because it has been blacklisted."
+                );
             }
-            throw new IllegalArgumentException("Cannot register a dimension with ID = " + dimensionID + " because it has already been registered.");
+            throw new IllegalArgumentException(
+                "Cannot register a dimension with ID = " + dimensionID
+                + " because it has already been registered."
+            );
         }
         InnerDimData dimension = new InnerDimData(dimensionID, parent, type, linkWatcher);
         dimensionData.put(dimensionID, dimension);
-        if (!dimension.isPocketDimension()) {
-            rootDimensions.add(dimension);
-        }
+        if (!dimension.isPocketDimension()) { rootDimensions.add(dimension); }
         getDimwatcher().onCreated(new ClientDimData(dimension));
 
         return dimension;
     }
 
     @SideOnly(Side.CLIENT)
-    private static NewDimData registerClientDimension(int dimensionID, int rootID, DimensionType type) {
+    private static NewDimData registerClientDimension(
+        int           dimensionID,
+        int           rootID,
+        DimensionType type
+    ) {
         // No need to raise events heres since this code should only run on the
         // client side. createDimensionData() always handles root dimensions
         // properly, even if they weren't defined before.
@@ -473,7 +512,8 @@ public class PocketManager {
         } else {
             dimension = root;
         }
-        if (dimension.isPocketDimension() && !DimensionManager.isDimensionRegistered(dimension.id())) {
+        if (dimension.isPocketDimension()
+            && !DimensionManager.isDimensionRegistered(dimension.id())) {
             // Im registering pocket dims here. I *think* we can assume that if
             // its a pocket and we are
             // registering its dim data, we also need to register it with forge.
@@ -525,9 +565,7 @@ public class PocketManager {
         return dimension;
     }
 
-    public static Iterable<? extends NewDimData> getDimensions() {
-        return dimensionData.values();
-    }
+    public static Iterable<? extends NewDimData> getDimensions() { return dimensionData.values(); }
 
     @SuppressWarnings("unchecked")
     public static ArrayList<NewDimData> getRootDimensions() {
@@ -535,10 +573,9 @@ public class PocketManager {
     }
 
     public static void tryUnload() {
-        if (isConnected)
-            unload();
+        if (isConnected) unload();
         isLoading = false;
-        isLoaded = false;
+        isLoaded  = false;
     }
 
     public static void unload() {
@@ -548,11 +585,11 @@ public class PocketManager {
         }
 
         unregisterPockets();
-        dimensionData = null;
+        dimensionData          = null;
         personalPocketsMapping = null;
-        rootDimensions = null;
-        isLoaded = false;
-        isConnected = false;
+        rootDimensions         = null;
+        isLoaded               = false;
+        isConnected            = false;
     }
 
     public static DimLink getLink(int x, int y, int z, World world) {
@@ -564,13 +601,10 @@ public class PocketManager {
     }
 
     public static DimLink getLink(int x, int y, int z, int dimensionID) {
-        if (!isLoaded())
-            return null;
+        if (!isLoaded()) return null;
 
         NewDimData dimension = dimensionData.get(dimensionID);
-        if (dimension != null) {
-            return dimension.getLink(x, y, z);
-        }
+        if (dimension != null) { return dimension.getLink(x, y, z); }
         return null;
     }
 
@@ -614,9 +648,7 @@ public class PocketManager {
 
     public static void readPacket(ByteBuf input) throws IOException {
         // TODO- figure out why this is getting called so frequently
-        if (isLoaded) {
-            return;
-        }
+        if (isLoaded) { return; }
         if (isLoading) {
             throw new IllegalStateException("Pocket dimensions are already loading!");
         }
@@ -624,23 +656,17 @@ public class PocketManager {
         load();
         Compactor.readDimensions(input, new DimRegistrationCallback());
 
-        isLoaded = true;
-        isLoading = false;
+        isLoaded    = true;
+        isLoading   = false;
         isConnected = true;
     }
 
-    public static UpdateWatcherProxy<ClientDimData> getDimwatcher() {
-        return dimWatcher;
-    }
+    public static UpdateWatcherProxy<ClientDimData> getDimwatcher() { return dimWatcher; }
 
-    public static UpdateWatcherProxy<ClientLinkData> getLinkWatcher() {
-        return linkWatcher;
-    }
+    public static UpdateWatcherProxy<ClientLinkData> getLinkWatcher() { return linkWatcher; }
 
     public static NewDimData getPersonalDimensionForPlayer(String name) {
-        if (personalPocketsMapping.containsKey(name)) {
-            return personalPocketsMapping.get(name);
-        }
+        if (personalPocketsMapping.containsKey(name)) { return personalPocketsMapping.get(name); }
         return null;
     }
 

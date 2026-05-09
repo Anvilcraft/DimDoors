@@ -8,11 +8,11 @@ public enum DimensionType {
     PERSONAL(3, true);
 
     DimensionType(int index, boolean isPocket) {
-        this.index = index;
+        this.index    = index;
         this.isPocket = isPocket;
     }
 
-    public final int index;
+    public final int     index;
     public final boolean isPocket;
 
     /**
@@ -23,14 +23,10 @@ public enum DimensionType {
      */
     public static DimensionType getTypeFromIndex(int index) {
         for (DimensionType type : DimensionType.values()) {
-            if (type.index == index) {
-                return type;
-            }
+            if (type.index == index) { return type; }
         }
         return null;
     }
 
-    public boolean isPocketDimension() {
-        return this.isPocket;
-    }
+    public boolean isPocketDimension() { return this.isPocket; }
 }
